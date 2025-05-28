@@ -25,12 +25,29 @@ const Index = () => {
     { id: 'mines', name: 'Mines', icon: '💣', players: '4,240' },
     { id: 'rocket', name: 'Rocket', icon: '🚀', players: '6,014' },
     { id: 'dragontower', name: 'Dragon Tower', icon: '🐉', players: '2,722' },
+    { id: 'blackjack', name: 'Blackjack', icon: '🃏', players: '3,856' },
+    { id: 'roulette', name: 'Roulette', icon: '🎰', players: '5,123' },
+    { id: 'baccarat', name: 'Baccarat', icon: '♠️', players: '2,341' },
+    { id: 'dice', name: 'Dice', icon: '🎲', players: '4,567' },
+    { id: 'plinko', name: 'Plinko', icon: '⚪', players: '3,789' },
+    { id: 'limbo', name: 'Limbo', icon: '📈', players: '2,945' },
+    { id: 'keno', name: 'Keno', icon: '🔢', players: '1,876' },
+    { id: 'wheel', name: 'Wheel', icon: '🎡', players: '3,234' },
+    { id: 'coinflip', name: 'Coin Flip', icon: '🪙', players: '4,123' },
+    { id: 'hilo', name: 'HiLo', icon: '📊', players: '2,654' },
+    { id: 'slots', name: 'Slots', icon: '🎰', players: '7,890' },
+    { id: 'poker', name: 'Poker', icon: '♦️', players: '3,567' },
+    { id: 'crash', name: 'Crash', icon: '💥', players: '5,432' },
+    { id: 'aviator', name: 'Aviator', icon: '✈️', players: '4,321' },
+    { id: 'spaceman', name: 'Spaceman', icon: '👨‍🚀', players: '2,876' }
   ];
 
   const handleAuthModal = (mode: 'login' | 'register') => {
     setAuthMode(mode);
     setAuthModalOpen(true);
   };
+
+  const closeSidebar = () => setSidebarOpen(false);
 
   const renderActiveGame = () => {
     switch (activeGame) {
@@ -45,18 +62,18 @@ const Index = () => {
           <div className="space-y-8">
             {/* Featured Game Banner */}
             <Card className="bg-gradient-to-r from-blue-600 to-purple-600 border-0 text-white">
-              <div className="p-8 flex items-center justify-between">
-                <div>
+              <div className="p-4 md:p-8 flex flex-col md:flex-row items-center justify-between gap-4">
+                <div className="text-center md:text-left">
                   <div className="bg-white/20 px-3 py-1 rounded-full text-sm font-medium mb-4 inline-block">
                     Exclusive Releases
                   </div>
-                  <h2 className="text-3xl font-bold mb-2">Crypto Casino</h2>
+                  <h2 className="text-2xl md:text-3xl font-bold mb-2">Crypto Casino</h2>
                   <p className="text-white/80 mb-4">Provably Fair Gaming Experience</p>
                   <Button variant="secondary" className="bg-white text-blue-600 hover:bg-white/90">
                     Play Now
                   </Button>
                 </div>
-                <div className="w-32 h-32 bg-white/10 rounded-lg flex items-center justify-center text-6xl">
+                <div className="w-24 h-24 md:w-32 md:h-32 bg-white/10 rounded-lg flex items-center justify-center text-4xl md:text-6xl">
                   🎲
                 </div>
               </div>
@@ -66,23 +83,26 @@ const Index = () => {
             <div>
               <h3 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
                 <Gamepad2 className="w-5 h-5" />
-                Popular Games
+                All Games
               </h3>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 md:gap-6">
                 {games.map((game) => (
                   <Card 
                     key={game.id} 
                     className="bg-slate-800/50 border-slate-700 hover:bg-slate-700/50 transition-all cursor-pointer group"
-                    onClick={() => setActiveGame(game.id)}
+                    onClick={() => {
+                      setActiveGame(game.id);
+                      closeSidebar();
+                    }}
                   >
-                    <div className="p-6">
-                      <div className="text-4xl mb-4 group-hover:scale-110 transition-transform">
+                    <div className="p-3 md:p-6">
+                      <div className="text-2xl md:text-4xl mb-2 md:mb-4 group-hover:scale-110 transition-transform">
                         {game.icon}
                       </div>
-                      <h4 className="text-xl font-bold text-white mb-2">{game.name}</h4>
-                      <p className="text-slate-400 text-sm">
-                        <span className="inline-block w-2 h-2 bg-green-500 rounded-full mr-2"></span>
-                        {game.players} playing
+                      <h4 className="text-sm md:text-xl font-bold text-white mb-1 md:mb-2 truncate">{game.name}</h4>
+                      <p className="text-slate-400 text-xs md:text-sm">
+                        <span className="inline-block w-1.5 h-1.5 md:w-2 md:h-2 bg-green-500 rounded-full mr-1 md:mr-2"></span>
+                        {game.players}
                       </p>
                     </div>
                   </Card>
@@ -98,36 +118,36 @@ const Index = () => {
     <div className="min-h-screen bg-slate-900 text-white">
       {/* Header */}
       <header className="bg-slate-800/80 backdrop-blur-sm border-b border-slate-700 sticky top-0 z-50">
-        <div className="container mx-auto px-4 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-4">
+        <div className="container mx-auto px-3 md:px-4 py-3 md:py-4 flex items-center justify-between">
+          <div className="flex items-center gap-2 md:gap-4">
             <Button
               variant="ghost"
               size="sm"
-              className="md:hidden"
+              className="lg:hidden p-2"
               onClick={() => setSidebarOpen(!sidebarOpen)}
             >
-              {sidebarOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              {sidebarOpen ? <X className="w-4 h-4 md:w-5 md:h-5" /> : <Menu className="w-4 h-4 md:w-5 md:h-5" />}
             </Button>
-            <div className="text-2xl font-bold bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
+            <div className="text-lg md:text-2xl font-bold bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
               CryptoStake
             </div>
           </div>
           
-          <div className="hidden md:flex items-center gap-6">
+          <div className="hidden lg:flex items-center gap-6">
             <Input 
               placeholder="Search games..." 
               className="w-64 bg-slate-700 border-slate-600"
             />
           </div>
 
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2 md:gap-4">
             {user ? (
               <>
-                <div className="text-right">
-                  <div className="text-sm text-slate-400">Balance</div>
-                  <div className="font-mono text-lg">₿ {balance.toFixed(8)}</div>
+                <div className="hidden sm:block text-right">
+                  <div className="text-xs text-slate-400">Balance</div>
+                  <div className="font-mono text-sm md:text-lg">₿ {balance.toFixed(8)}</div>
                 </div>
-                <div className="text-right">
+                <div className="hidden md:block text-right">
                   <div className="text-sm text-slate-400">Welcome</div>
                   <div className="text-sm font-medium">{user.username}</div>
                 </div>
@@ -135,48 +155,59 @@ const Index = () => {
                   variant="outline" 
                   size="sm"
                   onClick={() => setWalletModalOpen(true)}
-                  className="border-slate-600"
+                  className="border-slate-600 text-xs md:text-sm p-2 md:px-3"
                 >
-                  <Wallet className="w-4 h-4 mr-2" />
-                  Wallet
+                  <Wallet className="w-3 h-3 md:w-4 md:h-4 md:mr-2" />
+                  <span className="hidden md:inline">Wallet</span>
                 </Button>
                 <Button 
                   variant="ghost" 
                   size="sm"
                   onClick={logout}
-                  className="text-red-400 hover:text-red-300"
+                  className="text-red-400 hover:text-red-300 p-2"
                 >
-                  <LogOut className="w-4 h-4" />
+                  <LogOut className="w-3 h-3 md:w-4 md:h-4" />
                 </Button>
               </>
             ) : (
-              <>
+              <div className="flex gap-1 md:gap-2">
                 <Button 
-                  className="bg-blue-600 hover:bg-blue-700"
+                  className="bg-blue-600 hover:bg-blue-700 text-xs md:text-sm px-2 md:px-4"
                   onClick={() => handleAuthModal('login')}
                 >
                   Login
                 </Button>
                 <Button 
-                  className="bg-green-600 hover:bg-green-700"
+                  className="bg-green-600 hover:bg-green-700 text-xs md:text-sm px-2 md:px-4"
                   onClick={() => handleAuthModal('register')}
                 >
                   Register
                 </Button>
-              </>
+              </div>
             )}
           </div>
+        </div>
+        
+        {/* Mobile Search Bar */}
+        <div className="lg:hidden px-3 pb-3">
+          <Input 
+            placeholder="Search games..." 
+            className="w-full bg-slate-700 border-slate-600"
+          />
         </div>
       </header>
 
       <div className="flex">
         {/* Sidebar */}
-        <aside className={`bg-slate-800 w-64 min-h-screen transition-transform md:translate-x-0 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'} fixed md:sticky top-16 z-40`}>
+        <aside className={`bg-slate-800 w-64 min-h-screen transition-transform duration-300 ease-in-out lg:translate-x-0 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'} fixed lg:sticky top-16 z-40 overflow-y-auto`}>
           <nav className="p-4 space-y-2">
             <Button
               variant={activeGame === 'lobby' ? 'secondary' : 'ghost'}
               className="w-full justify-start"
-              onClick={() => setActiveGame('lobby')}
+              onClick={() => {
+                setActiveGame('lobby');
+                closeSidebar();
+              }}
             >
               <Home className="w-4 h-4 mr-2" />
               Lobby
@@ -207,23 +238,44 @@ const Index = () => {
             
             <div className="pt-4 border-t border-slate-700">
               <h4 className="text-sm font-semibold text-slate-400 mb-2">GAMES</h4>
-              {games.map((game) => (
-                <Button
-                  key={game.id}
-                  variant={activeGame === game.id ? 'secondary' : 'ghost'}
-                  className="w-full justify-start mb-1"
-                  onClick={() => setActiveGame(game.id)}
-                >
-                  <span className="mr-2">{game.icon}</span>
-                  {game.name}
-                </Button>
-              ))}
+              <div className="space-y-1">
+                {games.map((game) => (
+                  <Button
+                    key={game.id}
+                    variant={activeGame === game.id ? 'secondary' : 'ghost'}
+                    className="w-full justify-start text-sm py-2"
+                    onClick={() => {
+                      setActiveGame(game.id);
+                      closeSidebar();
+                    }}
+                  >
+                    <span className="mr-2 text-base">{game.icon}</span>
+                    <span className="truncate">{game.name}</span>
+                  </Button>
+                ))}
+              </div>
             </div>
           </nav>
         </aside>
 
         {/* Main Content */}
-        <main className="flex-1 p-6 md:ml-0">
+        <main className="flex-1 p-3 md:p-6 lg:ml-0">
+          {/* Mobile Balance Display */}
+          {user && (
+            <div className="sm:hidden mb-4 p-3 bg-slate-800/50 rounded-lg">
+              <div className="flex justify-between items-center">
+                <div>
+                  <div className="text-xs text-slate-400">Balance</div>
+                  <div className="font-mono text-lg">₿ {balance.toFixed(8)}</div>
+                </div>
+                <div className="text-right">
+                  <div className="text-xs text-slate-400">Welcome</div>
+                  <div className="text-sm font-medium">{user.username}</div>
+                </div>
+              </div>
+            </div>
+          )}
+          
           {renderActiveGame()}
         </main>
       </div>
@@ -231,8 +283,8 @@ const Index = () => {
       {/* Mobile overlay */}
       {sidebarOpen && (
         <div 
-          className="fixed inset-0 bg-black/50 z-30 md:hidden"
-          onClick={() => setSidebarOpen(false)}
+          className="fixed inset-0 bg-black/50 z-30 lg:hidden"
+          onClick={closeSidebar}
         />
       )}
 
