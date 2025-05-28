@@ -8,6 +8,9 @@ import { Home, Gamepad2, TrendingUp, Users, Wallet, Settings, Menu, X, LogOut } 
 import MinesGame from '@/components/games/MinesGame';
 import RocketGame from '@/components/games/RocketGame';
 import DragonTowerGame from '@/components/games/DragonTowerGame';
+import RoyalBlackjackGame from '@/components/games/RoyalBlackjackGame';
+import RouletteRoyaleGame from '@/components/games/RouletteRoyaleGame';
+import RapidDiceGame from '@/components/games/RapidDiceGame';
 import AuthModal from '@/components/auth/AuthModal';
 import WalletModal from '@/components/wallet/WalletModal';
 import { useAuth } from '@/contexts/AuthContext';
@@ -22,24 +25,24 @@ const Index = () => {
   const { user, balance, setBalance, logout } = useAuth();
 
   const games = [
-    { id: 'mines', name: 'Mines', icon: '💣', players: '4,240' },
-    { id: 'rocket', name: 'Rocket', icon: '🚀', players: '6,014' },
-    { id: 'dragontower', name: 'Dragon Tower', icon: '🐉', players: '2,722' },
-    { id: 'blackjack', name: 'Blackjack', icon: '🃏', players: '3,856' },
-    { id: 'roulette', name: 'Roulette', icon: '🎰', players: '5,123' },
-    { id: 'baccarat', name: 'Baccarat', icon: '♠️', players: '2,341' },
-    { id: 'dice', name: 'Dice', icon: '🎲', players: '4,567' },
-    { id: 'plinko', name: 'Plinko', icon: '⚪', players: '3,789' },
-    { id: 'limbo', name: 'Limbo', icon: '📈', players: '2,945' },
-    { id: 'keno', name: 'Keno', icon: '🔢', players: '1,876' },
-    { id: 'wheel', name: 'Wheel', icon: '🎡', players: '3,234' },
-    { id: 'coinflip', name: 'Coin Flip', icon: '🪙', players: '4,123' },
-    { id: 'hilo', name: 'HiLo', icon: '📊', players: '2,654' },
-    { id: 'slots', name: 'Slots', icon: '🎰', players: '7,890' },
-    { id: 'poker', name: 'Poker', icon: '♦️', players: '3,567' },
-    { id: 'crash', name: 'Crash', icon: '💥', players: '5,432' },
-    { id: 'aviator', name: 'Aviator', icon: '✈️', players: '4,321' },
-    { id: 'spaceman', name: 'Spaceman', icon: '👨‍🚀', players: '2,876' }
+    { id: 'rmines', name: 'Royal Mines', icon: '💣', players: '4,240' },
+    { id: 'rrocket', name: 'Rocket Rush', icon: '🚀', players: '6,014' },
+    { id: 'rdragon', name: 'Royal Dragon Tower', icon: '🐉', players: '2,722' },
+    { id: 'rblackjack', name: 'Royal Blackjack', icon: '🃏', players: '3,856' },
+    { id: 'rroulette', name: 'Roulette Royale', icon: '🎰', players: '5,123' },
+    { id: 'rbaccarat', name: 'Royal Baccarat', icon: '♠️', players: '2,341' },
+    { id: 'rdice', name: 'Rapid Dice', icon: '🎲', players: '4,567' },
+    { id: 'rplinko', name: 'Royal Plinko', icon: '⚪', players: '3,789' },
+    { id: 'rlimbo', name: 'Risky Limbo', icon: '📈', players: '2,945' },
+    { id: 'rkeno', name: 'Royal Keno', icon: '🔢', players: '1,876' },
+    { id: 'rwheel', name: 'Riches Wheel', icon: '🎡', players: '3,234' },
+    { id: 'rcoinflip', name: 'Rapid Coin Flip', icon: '🪙', players: '4,123' },
+    { id: 'rhilo', name: 'Royal HiLo', icon: '📊', players: '2,654' },
+    { id: 'rslots', name: 'Royal Slots', icon: '🎰', players: '7,890' },
+    { id: 'rpoker', name: 'Royal Poker', icon: '♦️', players: '3,567' },
+    { id: 'rcrash', name: 'Rapid Crash', icon: '💥', players: '5,432' },
+    { id: 'raviator', name: 'Royal Aviator', icon: '✈️', players: '4,321' },
+    { id: 'rspaceman', name: 'Rocket Spaceman', icon: '👨‍🚀', players: '2,876' }
   ];
 
   const handleAuthModal = (mode: 'login' | 'register') => {
@@ -51,12 +54,18 @@ const Index = () => {
 
   const renderActiveGame = () => {
     switch (activeGame) {
-      case 'mines':
+      case 'rmines':
         return <MinesGame balance={balance} setBalance={setBalance} />;
-      case 'rocket':
+      case 'rrocket':
         return <RocketGame balance={balance} setBalance={setBalance} />;
-      case 'dragontower':
+      case 'rdragon':
         return <DragonTowerGame balance={balance} setBalance={setBalance} />;
+      case 'rblackjack':
+        return <RoyalBlackjackGame balance={balance} setBalance={setBalance} />;
+      case 'rroulette':
+        return <RouletteRoyaleGame balance={balance} setBalance={setBalance} />;
+      case 'rdice':
+        return <RapidDiceGame balance={balance} setBalance={setBalance} />;
       default:
         return (
           <div className="space-y-8">
@@ -67,7 +76,7 @@ const Index = () => {
                   <div className="bg-white/20 px-3 py-1 rounded-full text-sm font-medium mb-4 inline-block">
                     Exclusive Releases
                   </div>
-                  <h2 className="text-2xl md:text-3xl font-bold mb-2">Crypto Casino</h2>
+                  <h2 className="text-2xl md:text-3xl font-bold mb-2">Royal Casino</h2>
                   <p className="text-white/80 mb-4">Provably Fair Gaming Experience</p>
                   <Button variant="secondary" className="bg-white text-blue-600 hover:bg-white/90">
                     Play Now
@@ -129,7 +138,7 @@ const Index = () => {
               {sidebarOpen ? <X className="w-4 h-4 md:w-5 md:h-5" /> : <Menu className="w-4 h-4 md:w-5 md:h-5" />}
             </Button>
             <div className="text-lg md:text-2xl font-bold bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
-              CryptoStake
+              RoyalStake
             </div>
           </div>
           
