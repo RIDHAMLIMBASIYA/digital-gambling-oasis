@@ -4,21 +4,33 @@ import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Home, Gamepad2, TrendingUp, Users, Wallet, Settings, Menu, X } from 'lucide-react';
+import { Home, Gamepad2, TrendingUp, Users, Wallet, Settings, Menu, X, LogOut } from 'lucide-react';
 import MinesGame from '@/components/games/MinesGame';
 import RocketGame from '@/components/games/RocketGame';
 import DragonTowerGame from '@/components/games/DragonTowerGame';
+import AuthModal from '@/components/auth/AuthModal';
+import WalletModal from '@/components/wallet/WalletModal';
+import { useAuth } from '@/contexts/AuthContext';
 
 const Index = () => {
   const [activeGame, setActiveGame] = useState('lobby');
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [balance, setBalance] = useState(0.00000000);
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [authMode, setAuthMode] = useState<'login' | 'register'>('login');
+  const [walletModalOpen, setWalletModalOpen] = useState(false);
+  
+  const { user, balance, setBalance, logout } = useAuth();
 
   const games = [
     { id: 'mines', name: 'Mines', icon: '💣', players: '4,240' },
     { id: 'rocket', name: 'Rocket', icon: '🚀', players: '6,014' },
     { id: 'dragontower', name: 'Dragon Tower', icon: '🐉', players: '2,722' },
   ];
+
+  const handleAuthModal = (mode: 'login' | 'register') => {
+    setAuthMode(mode);
+    setAuthModalOpen(true);
+  };
 
   const renderActiveGame = () => {
     switch (activeGame) {
@@ -109,12 +121,50 @@ const Index = () => {
           </div>
 
           <div className="flex items-center gap-4">
-            <div className="text-right">
-              <div className="text-sm text-slate-400">Balance</div>
-              <div className="font-mono text-lg">₿ {balance.toFixed(8)}</div>
-            </div>
-            <Button className="bg-blue-600 hover:bg-blue-700">Login</Button>
-            <Button className="bg-green-600 hover:bg-green-700">Register</Button>
+            {user ? (
+              <>
+                <div className="text-right">
+                  <div className="text-sm text-slate-400">Balance</div>
+                  <div className="font-mono text-lg">₿ {balance.toFixed(8)}</div>
+                </div>
+                <div className="text-right">
+                  <div className="text-sm text-slate-400">Welcome</div>
+                  <div className="text-sm font-medium">{user.username}</div>
+                </div>
+                <Button 
+                  variant="outline" 
+                  size="sm"
+                  onClick={() => setWalletModalOpen(true)}
+                  className="border-slate-600"
+                >
+                  <Wallet className="w-4 h-4 mr-2" />
+                  Wallet
+                </Button>
+                <Button 
+                  variant="ghost" 
+                  size="sm"
+                  onClick={logout}
+                  className="text-red-400 hover:text-red-300"
+                >
+                  <LogOut className="w-4 h-4" />
+                </Button>
+              </>
+            ) : (
+              <>
+                <Button 
+                  className="bg-blue-600 hover:bg-blue-700"
+                  onClick={() => handleAuthModal('login')}
+                >
+                  Login
+                </Button>
+                <Button 
+                  className="bg-green-600 hover:bg-green-700"
+                  onClick={() => handleAuthModal('register')}
+                >
+                  Register
+                </Button>
+              </>
+            )}
           </div>
         </div>
       </header>
@@ -148,6 +198,8 @@ const Index = () => {
             <Button
               variant="ghost"
               className="w-full justify-start"
+              onClick={() => setWalletModalOpen(true)}
+              disabled={!user}
             >
               <Wallet className="w-4 h-4 mr-2" />
               Wallet
@@ -183,6 +235,19 @@ const Index = () => {
           onClick={() => setSidebarOpen(false)}
         />
       )}
+
+      {/* Modals */}
+      <AuthModal
+        isOpen={authModalOpen}
+        onClose={() => setAuthModalOpen(false)}
+        mode={authMode}
+        onSwitchMode={() => setAuthMode(authMode === 'login' ? 'register' : 'login')}
+      />
+      
+      <WalletModal
+        isOpen={walletModalOpen}
+        onClose={() => setWalletModalOpen(false)}
+      />
     </div>
   );
 };
