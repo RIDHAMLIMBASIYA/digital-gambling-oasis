@@ -65,7 +65,7 @@ const RapidDiceGame = ({ balance, setBalance }: RapidDiceGameProps) => {
       
       if (won) {
         const winnings = betAmount * multiplier;
-        setBalance(prev => prev + winnings);
+        setBalance(balance + winnings);
       }
       
       setGameState('finished');

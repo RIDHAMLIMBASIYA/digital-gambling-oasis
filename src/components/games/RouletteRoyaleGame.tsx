@@ -102,7 +102,7 @@ const RouletteRoyaleGame = ({ balance, setBalance }: RouletteRoyaleGameProps) =>
       }
     });
     
-    setBalance(prev => prev + totalWinnings);
+    setBalance(balance + totalWinnings);
   };
 
   const resetGame = () => {
