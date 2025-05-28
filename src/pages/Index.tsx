@@ -3,14 +3,14 @@ import { useState } from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Home, Gamepad2, TrendingUp, Users, Wallet, Settings, Menu, X, LogOut } from 'lucide-react';
+import { Home, Gamepad2, Users, Wallet, Menu, X, LogOut } from 'lucide-react';
 import MinesGame from '@/components/games/MinesGame';
 import RocketGame from '@/components/games/RocketGame';
 import DragonTowerGame from '@/components/games/DragonTowerGame';
 import RoyalBlackjackGame from '@/components/games/RoyalBlackjackGame';
 import RouletteRoyaleGame from '@/components/games/RouletteRoyaleGame';
 import RapidDiceGame from '@/components/games/RapidDiceGame';
+import ComingSoonGame from '@/components/games/ComingSoonGame';
 import AuthModal from '@/components/auth/AuthModal';
 import WalletModal from '@/components/wallet/WalletModal';
 import { useAuth } from '@/contexts/AuthContext';
@@ -25,24 +25,24 @@ const Index = () => {
   const { user, balance, setBalance, logout } = useAuth();
 
   const games = [
-    { id: 'rmines', name: 'Royal Mines', icon: '💣', players: '4,240' },
-    { id: 'rrocket', name: 'Rocket Rush', icon: '🚀', players: '6,014' },
-    { id: 'rdragon', name: 'Royal Dragon Tower', icon: '🐉', players: '2,722' },
-    { id: 'rblackjack', name: 'Royal Blackjack', icon: '🃏', players: '3,856' },
-    { id: 'rroulette', name: 'Roulette Royale', icon: '🎰', players: '5,123' },
-    { id: 'rbaccarat', name: 'Royal Baccarat', icon: '♠️', players: '2,341' },
-    { id: 'rdice', name: 'Rapid Dice', icon: '🎲', players: '4,567' },
-    { id: 'rplinko', name: 'Royal Plinko', icon: '⚪', players: '3,789' },
-    { id: 'rlimbo', name: 'Risky Limbo', icon: '📈', players: '2,945' },
-    { id: 'rkeno', name: 'Royal Keno', icon: '🔢', players: '1,876' },
-    { id: 'rwheel', name: 'Riches Wheel', icon: '🎡', players: '3,234' },
-    { id: 'rcoinflip', name: 'Rapid Coin Flip', icon: '🪙', players: '4,123' },
-    { id: 'rhilo', name: 'Royal HiLo', icon: '📊', players: '2,654' },
-    { id: 'rslots', name: 'Royal Slots', icon: '🎰', players: '7,890' },
-    { id: 'rpoker', name: 'Royal Poker', icon: '♦️', players: '3,567' },
-    { id: 'rcrash', name: 'Rapid Crash', icon: '💥', players: '5,432' },
-    { id: 'raviator', name: 'Royal Aviator', icon: '✈️', players: '4,321' },
-    { id: 'rspaceman', name: 'Rocket Spaceman', icon: '👨‍🚀', players: '2,876' }
+    { id: 'rmines', name: 'Royal Mines', icon: '💣', players: '4,240', implemented: true },
+    { id: 'rrocket', name: 'Rocket Rush', icon: '🚀', players: '6,014', implemented: true },
+    { id: 'rdragon', name: 'Royal Dragon Tower', icon: '🐉', players: '2,722', implemented: true },
+    { id: 'rblackjack', name: 'Royal Blackjack', icon: '🃏', players: '3,856', implemented: true },
+    { id: 'rroulette', name: 'Roulette Royale', icon: '🎰', players: '5,123', implemented: true },
+    { id: 'rbaccarat', name: 'Royal Baccarat', icon: '♠️', players: '2,341', implemented: false },
+    { id: 'rdice', name: 'Rapid Dice', icon: '🎲', players: '4,567', implemented: true },
+    { id: 'rplinko', name: 'Royal Plinko', icon: '⚪', players: '3,789', implemented: false },
+    { id: 'rlimbo', name: 'Risky Limbo', icon: '📈', players: '2,945', implemented: false },
+    { id: 'rkeno', name: 'Royal Keno', icon: '🔢', players: '1,876', implemented: false },
+    { id: 'rwheel', name: 'Riches Wheel', icon: '🎡', players: '3,234', implemented: false },
+    { id: 'rcoinflip', name: 'Rapid Coin Flip', icon: '🪙', players: '4,123', implemented: false },
+    { id: 'rhilo', name: 'Royal HiLo', icon: '📊', players: '2,654', implemented: false },
+    { id: 'rslots', name: 'Royal Slots', icon: '🎰', players: '7,890', implemented: false },
+    { id: 'rpoker', name: 'Royal Poker', icon: '♦️', players: '3,567', implemented: false },
+    { id: 'rcrash', name: 'Rapid Crash', icon: '💥', players: '5,432', implemented: false },
+    { id: 'raviator', name: 'Royal Aviator', icon: '✈️', players: '4,321', implemented: false },
+    { id: 'rspaceman', name: 'Rocket Spaceman', icon: '👨‍🚀', players: '2,876', implemented: false }
   ];
 
   const handleAuthModal = (mode: 'login' | 'register') => {
@@ -52,7 +52,24 @@ const Index = () => {
 
   const closeSidebar = () => setSidebarOpen(false);
 
+  const handleGameClick = (gameId: string) => {
+    setActiveGame(gameId);
+    closeSidebar();
+  };
+
   const renderActiveGame = () => {
+    const game = games.find(g => g.id === activeGame);
+    
+    if (!game?.implemented && activeGame !== 'lobby') {
+      return (
+        <ComingSoonGame
+          gameName={game?.name || 'Game'}
+          gameIcon={game?.icon || '🎮'}
+          onBack={() => setActiveGame('lobby')}
+        />
+      );
+    }
+
     switch (activeGame) {
       case 'rmines':
         return <MinesGame balance={balance} setBalance={setBalance} />;
@@ -98,11 +115,8 @@ const Index = () => {
                 {games.map((game) => (
                   <Card 
                     key={game.id} 
-                    className="bg-slate-800/50 border-slate-700 hover:bg-slate-700/50 transition-all cursor-pointer group"
-                    onClick={() => {
-                      setActiveGame(game.id);
-                      closeSidebar();
-                    }}
+                    className="bg-slate-800/50 border-slate-700 hover:bg-slate-700/50 transition-all cursor-pointer group relative"
+                    onClick={() => handleGameClick(game.id)}
                   >
                     <div className="p-3 md:p-6">
                       <div className="text-2xl md:text-4xl mb-2 md:mb-4 group-hover:scale-110 transition-transform">
@@ -113,6 +127,11 @@ const Index = () => {
                         <span className="inline-block w-1.5 h-1.5 md:w-2 md:h-2 bg-green-500 rounded-full mr-1 md:mr-2"></span>
                         {game.players}
                       </p>
+                      {!game.implemented && (
+                        <div className="absolute top-2 right-2 bg-yellow-500 text-black text-xs px-2 py-1 rounded-full font-bold">
+                          Soon
+                        </div>
+                      )}
                     </div>
                   </Card>
                 ))}
@@ -213,27 +232,10 @@ const Index = () => {
             <Button
               variant={activeGame === 'lobby' ? 'secondary' : 'ghost'}
               className="w-full justify-start"
-              onClick={() => {
-                setActiveGame('lobby');
-                closeSidebar();
-              }}
+              onClick={() => handleGameClick('lobby')}
             >
               <Home className="w-4 h-4 mr-2" />
-              Lobby
-            </Button>
-            <Button
-              variant="ghost"
-              className="w-full justify-start"
-            >
-              <TrendingUp className="w-4 h-4 mr-2" />
-              Live Bets
-            </Button>
-            <Button
-              variant="ghost"
-              className="w-full justify-start"
-            >
-              <Users className="w-4 h-4 mr-2" />
-              Leaderboard
+              Home
             </Button>
             <Button
               variant="ghost"
@@ -252,14 +254,14 @@ const Index = () => {
                   <Button
                     key={game.id}
                     variant={activeGame === game.id ? 'secondary' : 'ghost'}
-                    className="w-full justify-start text-sm py-2"
-                    onClick={() => {
-                      setActiveGame(game.id);
-                      closeSidebar();
-                    }}
+                    className="w-full justify-start text-sm py-2 relative"
+                    onClick={() => handleGameClick(game.id)}
                   >
                     <span className="mr-2 text-base">{game.icon}</span>
                     <span className="truncate">{game.name}</span>
+                    {!game.implemented && (
+                      <span className="ml-auto text-xs bg-yellow-500 text-black px-1 rounded">Soon</span>
+                    )}
                   </Button>
                 ))}
               </div>
