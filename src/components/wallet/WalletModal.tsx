@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -6,8 +7,9 @@ import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card } from '@/components/ui/card';
 import { useAuth } from '@/contexts/AuthContext';
-import { Wallet, TrendingUp, DollarSign, Calendar, CreditCard } from 'lucide-react';
+import { Wallet, TrendingUp, DollarSign, Calendar, CreditCard, Phone } from 'lucide-react';
 import PaymentConfirmation from './PaymentConfirmation';
+import WithdrawalConfirmation from './WithdrawalConfirmation';
 import { toast } from 'sonner';
 
 interface WalletModalProps {
@@ -20,92 +22,146 @@ const WalletModal: React.FC<WalletModalProps> = ({ isOpen, onClose }) => {
   const [depositAmount, setDepositAmount] = useState('');
   const [withdrawAmount, setWithdrawAmount] = useState('');
   const [loanAmount, setLoanAmount] = useState('');
+  const [phoneNumber, setPhoneNumber] = useState('');
   const [isProcessing, setIsProcessing] = useState(false);
   const [showConfirmation, setShowConfirmation] = useState(false);
+  const [showWithdrawalConfirmation, setShowWithdrawalConfirmation] = useState(false);
   const [confirmationType, setConfirmationType] = useState<'deposit' | 'withdraw'>('deposit');
   const [confirmedAmount, setConfirmedAmount] = useState(0);
+
+  const formatMoney = (amount: number): string => {
+    return amount.toFixed(2);
+  };
+
+  const playSound = (type: 'success' | 'error' | 'click') => {
+    // Simple sound effects using Web Audio API
+    const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
+    const oscillator = audioContext.createOscillator();
+    const gainNode = audioContext.createGain();
+    
+    oscillator.connect(gainNode);
+    gainNode.connect(audioContext.destination);
+    
+    switch (type) {
+      case 'success':
+        oscillator.frequency.setValueAtTime(800, audioContext.currentTime);
+        oscillator.frequency.setValueAtTime(1000, audioContext.currentTime + 0.1);
+        break;
+      case 'error':
+        oscillator.frequency.setValueAtTime(300, audioContext.currentTime);
+        oscillator.frequency.setValueAtTime(200, audioContext.currentTime + 0.1);
+        break;
+      case 'click':
+        oscillator.frequency.setValueAtTime(600, audioContext.currentTime);
+        break;
+    }
+    
+    gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
+    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.2);
+    
+    oscillator.start(audioContext.currentTime);
+    oscillator.stop(audioContext.currentTime + 0.2);
+  };
 
   const handleDeposit = async () => {
     const amount = parseFloat(depositAmount);
     if (amount <= 0) {
+      playSound('error');
       toast.error('Please enter a valid deposit amount.');
       return;
     }
 
+    playSound('click');
     setIsProcessing(true);
     
-    // Simulate processing delay
     setTimeout(() => {
-      setBalance(balance + amount);
+      setBalance(parseFloat(formatMoney(balance + amount)));
       setConfirmedAmount(amount);
       setConfirmationType('deposit');
       setDepositAmount('');
       setIsProcessing(false);
       setShowConfirmation(true);
+      playSound('success');
     }, 1500);
   };
 
   const handleWithdraw = async () => {
     const amount = parseFloat(withdrawAmount);
     if (amount <= 0) {
+      playSound('error');
       toast.error('Please enter a valid withdrawal amount.');
       return;
     }
 
     if (amount > balance) {
+      playSound('error');
       toast.error('You do not have enough balance for this withdrawal.');
       return;
     }
 
+    if (!phoneNumber) {
+      playSound('error');
+      toast.error('Please enter your phone number for withdrawal confirmation.');
+      return;
+    }
+
+    playSound('click');
     setIsProcessing(true);
     
-    // Simulate processing delay
     setTimeout(() => {
-      setBalance(balance - amount);
+      setBalance(parseFloat(formatMoney(balance - amount)));
       setConfirmedAmount(amount);
       setConfirmationType('withdraw');
       setWithdrawAmount('');
       setIsProcessing(false);
-      setShowConfirmation(true);
+      setShowWithdrawalConfirmation(true);
+      playSound('success');
     }, 1500);
   };
 
   const handleLoan = async () => {
     const amount = parseFloat(loanAmount);
-    if (amount <= 0 || amount > 5000) {
-      toast.error('Loan amount must be between 0.00000001 and 5000.');
+    const maxLoan = balance * 2; // Max loan is 2x the current balance
+    
+    if (amount <= 0 || amount > maxLoan) {
+      playSound('error');
+      toast.error(`Loan amount must be between 0.01 and ${formatMoney(maxLoan)} (2x your balance).`);
       return;
     }
 
+    playSound('click');
     setIsProcessing(true);
     
-    // Simulate processing delay
     setTimeout(() => {
-      setBalance(balance + amount);
+      setBalance(parseFloat(formatMoney(balance + amount)));
       setLoanAmount('');
       setIsProcessing(false);
-      toast.success(`₿ ${amount.toFixed(8)} loan has been added to your account. Interest rate: 5% daily.`);
+      playSound('success');
+      toast.success(`₿ ${formatMoney(amount)} loan has been added to your account. Interest rate: 5% daily.`);
     }, 2000);
   };
 
   const claimDailyInterest = async () => {
     if (balance <= 0) {
+      playSound('error');
       toast.error('You need a positive balance to earn interest.');
       return;
     }
 
+    playSound('click');
     setIsProcessing(true);
     
-    // Simulate processing delay
     setTimeout(() => {
-      const interest = balance * 0.01; // 1% daily interest
-      setBalance(balance + interest);
+      const interest = balance * 0.01;
+      setBalance(parseFloat(formatMoney(balance + interest)));
       setIsProcessing(false);
-      toast.success(`₿ ${interest.toFixed(8)} interest has been added to your account.`);
+      playSound('success');
+      toast.success(`₿ ${formatMoney(interest)} interest has been added to your account.`);
     }, 1000);
   };
 
   const quickDeposit = (amount: number) => {
+    playSound('click');
     setDepositAmount(amount.toString());
   };
 
@@ -124,7 +180,7 @@ const WalletModal: React.FC<WalletModalProps> = ({ isOpen, onClose }) => {
             <Card className="bg-gradient-to-r from-blue-600 to-purple-600 border-0 p-6">
               <div className="text-center text-white">
                 <div className="text-sm opacity-80 mb-1">Current Balance</div>
-                <div className="text-3xl font-bold">₿ {balance.toFixed(8)}</div>
+                <div className="text-3xl font-bold">₿ {formatMoney(balance)}</div>
                 <div className="text-sm opacity-80 mt-2">
                   ≈ ${(balance * 50000).toLocaleString()} USD
                 </div>
@@ -155,11 +211,11 @@ const WalletModal: React.FC<WalletModalProps> = ({ isOpen, onClose }) => {
                   <Input
                     id="deposit"
                     type="number"
-                    step="0.00000001"
+                    step="0.01"
                     value={depositAmount}
                     onChange={(e) => setDepositAmount(e.target.value)}
                     className="bg-slate-700 border-slate-600 text-white mt-2"
-                    placeholder="0.00000000"
+                    placeholder="0.00"
                     disabled={isProcessing}
                   />
                 </div>
@@ -215,32 +271,48 @@ const WalletModal: React.FC<WalletModalProps> = ({ isOpen, onClose }) => {
                   <Input
                     id="withdraw"
                     type="number"
-                    step="0.00000001"
+                    step="0.01"
                     value={withdrawAmount}
                     onChange={(e) => setWithdrawAmount(e.target.value)}
                     className="bg-slate-700 border-slate-600 text-white mt-2"
-                    placeholder="0.00000000"
+                    placeholder="0.00"
                     disabled={isProcessing}
                   />
                 </div>
                 
+                <div>
+                  <Label htmlFor="phone" className="text-white">Phone Number</Label>
+                  <div className="flex mt-2">
+                    <Phone className="w-4 h-4 mt-3 mr-2 text-slate-400" />
+                    <Input
+                      id="phone"
+                      type="tel"
+                      value={phoneNumber}
+                      onChange={(e) => setPhoneNumber(e.target.value)}
+                      className="bg-slate-700 border-slate-600 text-white"
+                      placeholder="+1234567890"
+                      disabled={isProcessing}
+                    />
+                  </div>
+                </div>
+                
                 <div className="text-xs text-slate-400">
-                  Available balance: ₿ {balance.toFixed(8)}
+                  Available balance: ₿ {formatMoney(balance)}
                 </div>
                 
                 <Card className="bg-slate-700/50 border-slate-600 p-4">
                   <div className="text-sm text-white mb-2">Withdrawal Info</div>
                   <div className="text-xs text-slate-400 space-y-1">
                     <div>• Processing time: 1-3 business days</div>
-                    <div>• Minimum withdrawal: ₿ 0.001</div>
-                    <div>• Network fee: ₿ 0.0005</div>
+                    <div>• Minimum withdrawal: ₿ 1.00</div>
+                    <div>• Network fee: ₿ 0.50</div>
                   </div>
                 </Card>
                 
                 <Button 
                   onClick={handleWithdraw} 
                   className="w-full bg-red-600 hover:bg-red-700"
-                  disabled={isProcessing || !withdrawAmount || parseFloat(withdrawAmount) <= 0}
+                  disabled={isProcessing || !withdrawAmount || parseFloat(withdrawAmount) <= 0 || !phoneNumber}
                 >
                   {isProcessing ? 'Processing...' : 'Withdraw Funds'}
                 </Button>
@@ -305,7 +377,7 @@ const WalletModal: React.FC<WalletModalProps> = ({ isOpen, onClose }) => {
                   <div className="text-white font-medium">Quick Loan</div>
                 </div>
                 <div className="text-sm text-slate-400 mb-4">
-                  Get instant loans up to ₿5,000 with competitive rates
+                  Get instant loans up to ₿{formatMoney(balance * 2)} (2x your balance) with competitive rates
                 </div>
                 
                 <div className="space-y-3">
@@ -314,12 +386,12 @@ const WalletModal: React.FC<WalletModalProps> = ({ isOpen, onClose }) => {
                     <Input
                       id="loan"
                       type="number"
-                      step="0.00000001"
+                      step="0.01"
                       value={loanAmount}
                       onChange={(e) => setLoanAmount(e.target.value)}
                       className="bg-slate-700 border-slate-600 text-white mt-2"
-                      placeholder="0.00000000"
-                      max="5000"
+                      placeholder="0.00"
+                      max={balance * 2}
                       disabled={isProcessing}
                     />
                   </div>
@@ -328,7 +400,7 @@ const WalletModal: React.FC<WalletModalProps> = ({ isOpen, onClose }) => {
                     <div className="text-yellow-400 text-sm font-medium mb-1">Loan Terms</div>
                     <div className="text-xs text-yellow-200 space-y-1">
                       <div>• Interest Rate: 5% daily</div>
-                      <div>• Maximum Amount: ₿5,000</div>
+                      <div>• Maximum Amount: ₿{formatMoney(balance * 2)}</div>
                       <div>• Instant Approval</div>
                       <div>• Flexible Repayment</div>
                     </div>
@@ -337,7 +409,7 @@ const WalletModal: React.FC<WalletModalProps> = ({ isOpen, onClose }) => {
                   <Button 
                     onClick={handleLoan} 
                     className="w-full bg-yellow-600 hover:bg-yellow-700"
-                    disabled={isProcessing || !loanAmount || parseFloat(loanAmount) <= 0}
+                    disabled={isProcessing || !loanAmount || parseFloat(loanAmount) <= 0 || parseFloat(loanAmount) > balance * 2}
                   >
                     {isProcessing ? 'Processing...' : 'Apply for Loan'}
                   </Button>
@@ -353,6 +425,13 @@ const WalletModal: React.FC<WalletModalProps> = ({ isOpen, onClose }) => {
         onClose={() => setShowConfirmation(false)}
         amount={confirmedAmount}
         type={confirmationType}
+      />
+      
+      <WithdrawalConfirmation
+        isOpen={showWithdrawalConfirmation}
+        onClose={() => setShowWithdrawalConfirmation(false)}
+        amount={confirmedAmount}
+        phoneNumber={phoneNumber}
       />
     </>
   );

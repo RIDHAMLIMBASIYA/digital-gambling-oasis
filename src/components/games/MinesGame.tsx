@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -9,6 +8,15 @@ import { Badge } from '@/components/ui/badge';
 interface MinesGameProps {
   balance: number;
   setBalance: (balance: number) => void;
+}
+
+type CardSuit = 'hearts' | 'diamonds' | 'clubs' | 'spades';
+type CardValue = 'A' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' | '10' | 'J' | 'Q' | 'K';
+
+interface GameCard {
+  suit: CardSuit;
+  value: CardValue;
+  hidden?: boolean;
 }
 
 const MinesGame = ({ balance, setBalance }: MinesGameProps) => {
@@ -87,8 +95,50 @@ const MinesGame = ({ balance, setBalance }: MinesGameProps) => {
     initializeGrid();
   };
 
+  const formatMoney = (amount: number): string => {
+    return amount.toFixed(2);
+  };
+
+  const playSound = (type: 'win' | 'lose' | 'click' | 'reveal') => {
+    const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
+    const oscillator = audioContext.createOscillator();
+    const gainNode = audioContext.createGain();
+    
+    oscillator.connect(gainNode);
+    gainNode.connect(audioContext.destination);
+    
+    switch (type) {
+      case 'win':
+        oscillator.frequency.setValueAtTime(800, audioContext.currentTime);
+        oscillator.frequency.setValueAtTime(1200, audioContext.currentTime + 0.1);
+        break;
+      case 'lose':
+        oscillator.frequency.setValueAtTime(300, audioContext.currentTime);
+        oscillator.frequency.setValueAtTime(150, audioContext.currentTime + 0.3);
+        break;
+      case 'click':
+        oscillator.frequency.setValueAtTime(600, audioContext.currentTime);
+        break;
+      case 'reveal':
+        oscillator.frequency.setValueAtTime(400, audioContext.currentTime);
+        oscillator.frequency.setValueAtTime(600, audioContext.currentTime + 0.1);
+        break;
+    }
+    
+    gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
+    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+    
+    oscillator.start(audioContext.currentTime);
+    oscillator.stop(audioContext.currentTime + 0.5);
+  };
+
   return (
     <div className="max-w-6xl mx-auto space-y-6">
+      {/* Professional Watermark */}
+      <div className="fixed bottom-4 right-4 z-50 bg-black/80 backdrop-blur-sm rounded-lg px-3 py-2 text-white text-sm border border-slate-700">
+        <div className="font-bold">Royal Mines - RIDHAM</div>
+      </div>
+
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Game Board */}
         <div className="lg:col-span-2">

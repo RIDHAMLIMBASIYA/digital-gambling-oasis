@@ -1,5 +1,5 @@
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -21,6 +21,7 @@ const Index = () => {
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [authMode, setAuthMode] = useState<'login' | 'register'>('login');
   const [walletModalOpen, setWalletModalOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
   
   const { user, balance, setBalance, logout } = useAuth();
 
@@ -30,20 +31,31 @@ const Index = () => {
     { id: 'rdragon', name: 'Royal Dragon Tower', icon: '🐉', players: '2,722', implemented: true },
     { id: 'rblackjack', name: 'Royal Blackjack', icon: '🃏', players: '3,856', implemented: true },
     { id: 'rroulette', name: 'Roulette Royale', icon: '🎰', players: '5,123', implemented: true },
-    { id: 'rbaccarat', name: 'Royal Baccarat', icon: '♠️', players: '2,341', implemented: false },
+    { id: 'rbaccarat', name: 'Royal Baccarat', icon: '♠️', players: '2,341', implemented: true },
     { id: 'rdice', name: 'Rapid Dice', icon: '🎲', players: '4,567', implemented: true },
-    { id: 'rplinko', name: 'Royal Plinko', icon: '⚪', players: '3,789', implemented: false },
-    { id: 'rlimbo', name: 'Risky Limbo', icon: '📈', players: '2,945', implemented: false },
-    { id: 'rkeno', name: 'Royal Keno', icon: '🔢', players: '1,876', implemented: false },
-    { id: 'rwheel', name: 'Riches Wheel', icon: '🎡', players: '3,234', implemented: false },
-    { id: 'rcoinflip', name: 'Rapid Coin Flip', icon: '🪙', players: '4,123', implemented: false },
-    { id: 'rhilo', name: 'Royal HiLo', icon: '📊', players: '2,654', implemented: false },
-    { id: 'rslots', name: 'Royal Slots', icon: '🎰', players: '7,890', implemented: false },
-    { id: 'rpoker', name: 'Royal Poker', icon: '♦️', players: '3,567', implemented: false },
-    { id: 'rcrash', name: 'Rapid Crash', icon: '💥', players: '5,432', implemented: false },
-    { id: 'raviator', name: 'Royal Aviator', icon: '✈️', players: '4,321', implemented: false },
-    { id: 'rspaceman', name: 'Rocket Spaceman', icon: '👨‍🚀', players: '2,876', implemented: false }
+    { id: 'rplinko', name: 'Royal Plinko', icon: '⚪', players: '3,789', implemented: true },
+    { id: 'rlimbo', name: 'Risky Limbo', icon: '📈', players: '2,945', implemented: true },
+    { id: 'rkeno', name: 'Royal Keno', icon: '🔢', players: '1,876', implemented: true },
+    { id: 'rwheel', name: 'Riches Wheel', icon: '🎡', players: '3,234', implemented: true },
+    { id: 'rcoinflip', name: 'Rapid Coin Flip', icon: '🪙', players: '4,123', implemented: true },
+    { id: 'rhilo', name: 'Royal HiLo', icon: '📊', players: '2,654', implemented: true },
+    { id: 'rslots', name: 'Royal Slots', icon: '🎰', players: '7,890', implemented: true },
+    { id: 'rpoker', name: 'Royal Poker', icon: '♦️', players: '3,567', implemented: true },
+    { id: 'rcrash', name: 'Rapid Crash', icon: '💥', players: '5,432', implemented: true },
+    { id: 'raviator', name: 'Royal Aviator', icon: '✈️', players: '4,321', implemented: true },
+    { id: 'rspaceman', name: 'Rocket Spaceman', icon: '👨‍🚀', players: '2,876', implemented: true }
   ];
+
+  const filteredGames = useMemo(() => {
+    if (!searchQuery.trim()) return games;
+    return games.filter(game => 
+      game.name.toLowerCase().includes(searchQuery.toLowerCase())
+    );
+  }, [searchQuery]);
+
+  const formatBalance = (amount: number): string => {
+    return amount.toFixed(2);
+  };
 
   const handleAuthModal = (mode: 'login' | 'register') => {
     setAuthMode(mode);
@@ -86,6 +98,12 @@ const Index = () => {
       default:
         return (
           <div className="space-y-8">
+            {/* Professional Watermark */}
+            <div className="fixed bottom-4 right-4 z-50 bg-black/80 backdrop-blur-sm rounded-lg px-3 py-2 text-white text-sm border border-slate-700">
+              <div className="font-bold">RoyalStake Casino</div>
+              <div className="text-xs text-slate-400">Developed by RIDHAM</div>
+            </div>
+
             {/* Featured Game Banner */}
             <Card className="bg-gradient-to-r from-blue-600 to-purple-600 border-0 text-white">
               <div className="p-4 md:p-8 flex flex-col md:flex-row items-center justify-between gap-4">
@@ -112,7 +130,7 @@ const Index = () => {
                 All Games
               </h3>
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 md:gap-6">
-                {games.map((game) => (
+                {filteredGames.map((game) => (
                   <Card 
                     key={game.id} 
                     className="bg-slate-800/50 border-slate-700 hover:bg-slate-700/50 transition-all cursor-pointer group relative"
@@ -127,11 +145,6 @@ const Index = () => {
                         <span className="inline-block w-1.5 h-1.5 md:w-2 md:h-2 bg-green-500 rounded-full mr-1 md:mr-2"></span>
                         {game.players}
                       </p>
-                      {!game.implemented && (
-                        <div className="absolute top-2 right-2 bg-yellow-500 text-black text-xs px-2 py-1 rounded-full font-bold">
-                          Soon
-                        </div>
-                      )}
                     </div>
                   </Card>
                 ))}
@@ -165,15 +178,27 @@ const Index = () => {
             <Input 
               placeholder="Search games..." 
               className="w-64 bg-slate-700 border-slate-600"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
             />
           </div>
 
           <div className="flex items-center gap-2 md:gap-4">
+            <Button 
+              variant="ghost" 
+              size="sm"
+              onClick={() => setActiveGame('lobby')}
+              className="text-white hover:text-blue-300 p-2"
+            >
+              <Home className="w-3 h-3 md:w-4 md:h-4 md:mr-2" />
+              <span className="hidden md:inline">Home</span>
+            </Button>
+            
             {user ? (
               <>
                 <div className="hidden sm:block text-right">
                   <div className="text-xs text-slate-400">Balance</div>
-                  <div className="font-mono text-sm md:text-lg">₿ {balance.toFixed(8)}</div>
+                  <div className="font-mono text-sm md:text-lg">₿ {formatBalance(balance)}</div>
                 </div>
                 <div className="hidden md:block text-right">
                   <div className="text-sm text-slate-400">Welcome</div>
@@ -221,6 +246,8 @@ const Index = () => {
           <Input 
             placeholder="Search games..." 
             className="w-full bg-slate-700 border-slate-600"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
           />
         </div>
       </header>
@@ -250,7 +277,7 @@ const Index = () => {
             <div className="pt-4 border-t border-slate-700">
               <h4 className="text-sm font-semibold text-slate-400 mb-2">GAMES</h4>
               <div className="space-y-1">
-                {games.map((game) => (
+                {filteredGames.map((game) => (
                   <Button
                     key={game.id}
                     variant={activeGame === game.id ? 'secondary' : 'ghost'}
@@ -259,9 +286,6 @@ const Index = () => {
                   >
                     <span className="mr-2 text-base">{game.icon}</span>
                     <span className="truncate">{game.name}</span>
-                    {!game.implemented && (
-                      <span className="ml-auto text-xs bg-yellow-500 text-black px-1 rounded">Soon</span>
-                    )}
                   </Button>
                 ))}
               </div>
@@ -277,7 +301,7 @@ const Index = () => {
               <div className="flex justify-between items-center">
                 <div>
                   <div className="text-xs text-slate-400">Balance</div>
-                  <div className="font-mono text-lg">₿ {balance.toFixed(8)}</div>
+                  <div className="font-mono text-lg">₿ {formatBalance(balance)}</div>
                 </div>
                 <div className="text-right">
                   <div className="text-xs text-slate-400">Welcome</div>
