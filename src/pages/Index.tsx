@@ -13,6 +13,10 @@ import RapidDiceGame from '@/components/games/RapidDiceGame';
 import RoyalAviatorGame from '@/components/games/RoyalAviatorGame';
 import RichesWheelGame from '@/components/games/RichesWheelGame';
 import RoyalPlinkoGame from '@/components/games/RoyalPlinkoGame';
+import RoyalKeno from '@/components/games/RoyalKeno';
+import RapidCoinFlip from '@/components/games/RapidCoinFlip';
+import RoyalHiLo from '@/components/games/RoyalHiLo';
+import RiskyLimbo from '@/components/games/RiskyLimbo';
 import ComingSoonGame from '@/components/games/ComingSoonGame';
 import AuthModal from '@/components/auth/AuthModal';
 import WalletModal from '@/components/wallet/WalletModal';
@@ -73,12 +77,12 @@ const Index = () => {
     { id: 'rdice', name: 'Rapid Dice', icon: '🎲', players: '4,567', implemented: true },
     { id: 'raviator', name: 'Royal Aviator', icon: '✈️', players: '4,321', implemented: true },
     { id: 'rwheel', name: 'Riches Wheel', icon: '🎡', players: '3,234', implemented: true },
+    { id: 'rplinko', name: 'Royal Plinko', icon: '⚪', players: '3,789', implemented: true },
+    { id: 'rkeno', name: 'Royal Keno', icon: '🔢', players: '1,876', implemented: true },
+    { id: 'rcoinflip', name: 'Rapid Coin Flip', icon: '🪙', players: '4,123', implemented: true },
+    { id: 'rhilo', name: 'Royal HiLo', icon: '📊', players: '2,654', implemented: true },
+    { id: 'rlimbo', name: 'Risky Limbo', icon: '📈', players: '2,945', implemented: true },
     { id: 'rbaccarat', name: 'Royal Baccarat', icon: '♠️', players: '2,341', implemented: false },
-    { id: 'rplinko', name: 'Royal Plinko', icon: '⚪', players: '3,789', implemented: false },
-    { id: 'rlimbo', name: 'Risky Limbo', icon: '📈', players: '2,945', implemented: false },
-    { id: 'rkeno', name: 'Royal Keno', icon: '🔢', players: '1,876', implemented: false },
-    { id: 'rcoinflip', name: 'Rapid Coin Flip', icon: '🪙', players: '4,123', implemented: false },
-    { id: 'rhilo', name: 'Royal HiLo', icon: '📊', players: '2,654', implemented: false },
     { id: 'rslots', name: 'Royal Slots', icon: '🎰', players: '7,890', implemented: false },
     { id: 'rpoker', name: 'Royal Poker', icon: '♦️', players: '3,567', implemented: false },
     { id: 'rcrash', name: 'Rapid Crash', icon: '💥', players: '5,432', implemented: false },
@@ -146,6 +150,16 @@ const Index = () => {
         return <RoyalAviatorGame balance={balance} setBalance={setBalance} />;
       case 'rwheel':
         return <RichesWheelGame balance={balance} setBalance={setBalance} />;
+      case 'rplinko':
+        return <RoyalPlinkoGame balance={balance} setBalance={setBalance} />;
+      case 'rkeno':
+        return <RoyalKeno balance={balance} setBalance={setBalance} />;
+      case 'rcoinflip':
+        return <RapidCoinFlip balance={balance} setBalance={setBalance} />;
+      case 'rhilo':
+        return <RoyalHiLo balance={balance} setBalance={setBalance} />;
+      case 'rlimbo':
+        return <RiskyLimbo balance={balance} setBalance={setBalance} />;
       default:
         return (
           <div className="space-y-8">
