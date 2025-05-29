@@ -75,7 +75,7 @@ const RoyalBlackjackGame = ({ balance, setBalance }: RoyalBlackjackGameProps) =>
     const deck = createDeck();
     
     const newPlayerHand = [deck[0], deck[2]];
-    const newDealerHand = [deck[1], { ...deck[3], hidden: true }];
+    const newDealerHand = [deck[1], { suit: deck[3].suit, value: deck[3].value, hidden: true }];
     
     setPlayerHand(newPlayerHand);
     setDealerHand(newDealerHand);
