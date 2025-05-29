@@ -1,4 +1,3 @@
-
 import { useState, useMemo } from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -25,25 +24,53 @@ const Index = () => {
   
   const { user, balance, setBalance, logout } = useAuth();
 
+  const playSound = (type: 'click' | 'nav') => {
+    try {
+      const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
+      const oscillator = audioContext.createOscillator();
+      const gainNode = audioContext.createGain();
+      
+      oscillator.connect(gainNode);
+      gainNode.connect(audioContext.destination);
+      
+      switch (type) {
+        case 'click':
+          oscillator.frequency.setValueAtTime(600, audioContext.currentTime);
+          break;
+        case 'nav':
+          oscillator.frequency.setValueAtTime(800, audioContext.currentTime);
+          break;
+      }
+      
+      gainNode.gain.setValueAtTime(0.05, audioContext.currentTime);
+      gainNode.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 0.2);
+      
+      oscillator.start(audioContext.currentTime);
+      oscillator.stop(audioContext.currentTime + 0.2);
+    } catch (error) {
+      console.log('Audio not supported');
+    }
+  };
+
   const games = [
     { id: 'rmines', name: 'Royal Mines', icon: '💣', players: '4,240', implemented: true },
     { id: 'rrocket', name: 'Rocket Rush', icon: '🚀', players: '6,014', implemented: true },
     { id: 'rdragon', name: 'Royal Dragon Tower', icon: '🐉', players: '2,722', implemented: true },
     { id: 'rblackjack', name: 'Royal Blackjack', icon: '🃏', players: '3,856', implemented: true },
     { id: 'rroulette', name: 'Roulette Royale', icon: '🎰', players: '5,123', implemented: true },
-    { id: 'rbaccarat', name: 'Royal Baccarat', icon: '♠️', players: '2,341', implemented: true },
     { id: 'rdice', name: 'Rapid Dice', icon: '🎲', players: '4,567', implemented: true },
-    { id: 'rplinko', name: 'Royal Plinko', icon: '⚪', players: '3,789', implemented: true },
-    { id: 'rlimbo', name: 'Risky Limbo', icon: '📈', players: '2,945', implemented: true },
-    { id: 'rkeno', name: 'Royal Keno', icon: '🔢', players: '1,876', implemented: true },
-    { id: 'rwheel', name: 'Riches Wheel', icon: '🎡', players: '3,234', implemented: true },
-    { id: 'rcoinflip', name: 'Rapid Coin Flip', icon: '🪙', players: '4,123', implemented: true },
-    { id: 'rhilo', name: 'Royal HiLo', icon: '📊', players: '2,654', implemented: true },
-    { id: 'rslots', name: 'Royal Slots', icon: '🎰', players: '7,890', implemented: true },
-    { id: 'rpoker', name: 'Royal Poker', icon: '♦️', players: '3,567', implemented: true },
-    { id: 'rcrash', name: 'Rapid Crash', icon: '💥', players: '5,432', implemented: true },
-    { id: 'raviator', name: 'Royal Aviator', icon: '✈️', players: '4,321', implemented: true },
-    { id: 'rspaceman', name: 'Rocket Spaceman', icon: '👨‍🚀', players: '2,876', implemented: true }
+    { id: 'rbaccarat', name: 'Royal Baccarat', icon: '♠️', players: '2,341', implemented: false },
+    { id: 'rplinko', name: 'Royal Plinko', icon: '⚪', players: '3,789', implemented: false },
+    { id: 'rlimbo', name: 'Risky Limbo', icon: '📈', players: '2,945', implemented: false },
+    { id: 'rkeno', name: 'Royal Keno', icon: '🔢', players: '1,876', implemented: false },
+    { id: 'rwheel', name: 'Riches Wheel', icon: '🎡', players: '3,234', implemented: false },
+    { id: 'rcoinflip', name: 'Rapid Coin Flip', icon: '🪙', players: '4,123', implemented: false },
+    { id: 'rhilo', name: 'Royal HiLo', icon: '📊', players: '2,654', implemented: false },
+    { id: 'rslots', name: 'Royal Slots', icon: '🎰', players: '7,890', implemented: false },
+    { id: 'rpoker', name: 'Royal Poker', icon: '♦️', players: '3,567', implemented: false },
+    { id: 'rcrash', name: 'Rapid Crash', icon: '💥', players: '5,432', implemented: false },
+    { id: 'raviator', name: 'Royal Aviator', icon: '✈️', players: '4,321', implemented: false },
+    { id: 'rspaceman', name: 'Rocket Spaceman', icon: '👨‍🚀', players: '2,876', implemented: false }
   ];
 
   const filteredGames = useMemo(() => {
@@ -51,13 +78,14 @@ const Index = () => {
     return games.filter(game => 
       game.name.toLowerCase().includes(searchQuery.toLowerCase())
     );
-  }, [searchQuery]);
+  }, [searchQuery, games]);
 
   const formatBalance = (amount: number): string => {
     return amount.toFixed(2);
   };
 
   const handleAuthModal = (mode: 'login' | 'register') => {
+    playSound('click');
     setAuthMode(mode);
     setAuthModalOpen(true);
   };
@@ -65,6 +93,7 @@ const Index = () => {
   const closeSidebar = () => setSidebarOpen(false);
 
   const handleGameClick = (gameId: string) => {
+    playSound('nav');
     setActiveGame(gameId);
     closeSidebar();
   };
@@ -113,7 +142,11 @@ const Index = () => {
                   </div>
                   <h2 className="text-2xl md:text-3xl font-bold mb-2">Royal Casino</h2>
                   <p className="text-white/80 mb-4">Provably Fair Gaming Experience</p>
-                  <Button variant="secondary" className="bg-white text-blue-600 hover:bg-white/90">
+                  <Button 
+                    variant="secondary" 
+                    className="bg-white text-blue-600 hover:bg-white/90"
+                    onClick={() => playSound('click')}
+                  >
                     Play Now
                   </Button>
                 </div>
@@ -142,9 +175,16 @@ const Index = () => {
                       </div>
                       <h4 className="text-sm md:text-xl font-bold text-white mb-1 md:mb-2 truncate">{game.name}</h4>
                       <p className="text-slate-400 text-xs md:text-sm">
-                        <span className="inline-block w-1.5 h-1.5 md:w-2 md:h-2 bg-green-500 rounded-full mr-1 md:mr-2"></span>
+                        <span className={`inline-block w-1.5 h-1.5 md:w-2 md:h-2 rounded-full mr-1 md:mr-2 ${game.implemented ? 'bg-green-500' : 'bg-yellow-500'}`}></span>
                         {game.players}
                       </p>
+                      {!game.implemented && (
+                        <div className="absolute top-2 right-2">
+                          <span className="bg-yellow-500 text-black text-xs px-2 py-1 rounded-full font-bold">
+                            Soon
+                          </span>
+                        </div>
+                      )}
                     </div>
                   </Card>
                 ))}
@@ -165,7 +205,10 @@ const Index = () => {
               variant="ghost"
               size="sm"
               className="lg:hidden p-2"
-              onClick={() => setSidebarOpen(!sidebarOpen)}
+              onClick={() => {
+                playSound('click');
+                setSidebarOpen(!sidebarOpen);
+              }}
             >
               {sidebarOpen ? <X className="w-4 h-4 md:w-5 md:h-5" /> : <Menu className="w-4 h-4 md:w-5 md:h-5" />}
             </Button>
@@ -187,7 +230,10 @@ const Index = () => {
             <Button 
               variant="ghost" 
               size="sm"
-              onClick={() => setActiveGame('lobby')}
+              onClick={() => {
+                playSound('nav');
+                setActiveGame('lobby');
+              }}
               className="text-white hover:text-blue-300 p-2"
             >
               <Home className="w-3 h-3 md:w-4 md:h-4 md:mr-2" />
@@ -207,7 +253,10 @@ const Index = () => {
                 <Button 
                   variant="outline" 
                   size="sm"
-                  onClick={() => setWalletModalOpen(true)}
+                  onClick={() => {
+                    playSound('click');
+                    setWalletModalOpen(true);
+                  }}
                   className="border-slate-600 text-xs md:text-sm p-2 md:px-3"
                 >
                   <Wallet className="w-3 h-3 md:w-4 md:h-4 md:mr-2" />
@@ -216,7 +265,10 @@ const Index = () => {
                 <Button 
                   variant="ghost" 
                   size="sm"
-                  onClick={logout}
+                  onClick={() => {
+                    playSound('click');
+                    logout();
+                  }}
                   className="text-red-400 hover:text-red-300 p-2"
                 >
                   <LogOut className="w-3 h-3 md:w-4 md:h-4" />
@@ -267,7 +319,10 @@ const Index = () => {
             <Button
               variant="ghost"
               className="w-full justify-start"
-              onClick={() => setWalletModalOpen(true)}
+              onClick={() => {
+                playSound('click');
+                setWalletModalOpen(true);
+              }}
               disabled={!user}
             >
               <Wallet className="w-4 h-4 mr-2" />
@@ -286,6 +341,9 @@ const Index = () => {
                   >
                     <span className="mr-2 text-base">{game.icon}</span>
                     <span className="truncate">{game.name}</span>
+                    {!game.implemented && (
+                      <span className="ml-auto text-xs bg-yellow-500 text-black px-1 rounded">Soon</span>
+                    )}
                   </Button>
                 ))}
               </div>
