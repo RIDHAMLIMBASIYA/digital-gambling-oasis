@@ -13,7 +13,8 @@ const MinesGame = ({ balance, setBalance }: MinesGameProps) => {
   const [betAmount, setBetAmount] = useState(0);
   const [mineCount, setMineCount] = useState(3);
   const [gameStarted, setGameStarted] = useState(false);
-  const [gameBoard, setGameBoard] = useState<('hidden' | 'gem' | 'mine')[]>([]);
+  const [gameBoard, setGameBoard] = useState<('hidden' | 'revealed-gem' | 'revealed-mine')[]>([]);
+  const [minePositions, setMinePositions] = useState<Set<number>>(new Set());
   const [revealedCount, setRevealedCount] = useState(0);
   const [gameOver, setGameOver] = useState(false);
   const [multiplier, setMultiplier] = useState(1.0);
@@ -80,7 +81,7 @@ const MinesGame = ({ balance, setBalance }: MinesGameProps) => {
     playSound('click');
     setBalance(parseFloat((balance - betAmount).toFixed(2)));
     
-    // Create a new game board
+    // Create a new game board - all tiles start as hidden
     const board = Array(25).fill('hidden');
     const mines = new Set<number>();
     
@@ -90,12 +91,8 @@ const MinesGame = ({ balance, setBalance }: MinesGameProps) => {
       mines.add(position);
     }
     
-    // Set up the board
-    mines.forEach(pos => {
-      board[pos] = 'mine';
-    });
-    
     setGameBoard(board);
+    setMinePositions(mines);
     setGameStarted(true);
     setGameOver(false);
     setRevealedCount(0);
@@ -108,9 +105,11 @@ const MinesGame = ({ balance, setBalance }: MinesGameProps) => {
 
     const newBoard = [...gameBoard];
     
-    if (newBoard[index] === 'mine') {
-      // Hit a mine - game over
-      newBoard[index] = 'mine';
+    if (minePositions.has(index)) {
+      // Hit a mine - reveal all mines and end game
+      minePositions.forEach(mineIndex => {
+        newBoard[mineIndex] = 'revealed-mine';
+      });
       setGameBoard(newBoard);
       setGameOver(true);
       setGameResult('lose');
@@ -119,7 +118,7 @@ const MinesGame = ({ balance, setBalance }: MinesGameProps) => {
       setTimeout(() => playSound('lose'), 300);
     } else {
       // Found a gem
-      newBoard[index] = 'gem';
+      newBoard[index] = 'revealed-gem';
       setGameBoard(newBoard);
       const newRevealedCount = revealedCount + 1;
       setRevealedCount(newRevealedCount);
@@ -155,6 +154,7 @@ const MinesGame = ({ balance, setBalance }: MinesGameProps) => {
     playSound('click');
     setGameStarted(false);
     setGameBoard([]);
+    setMinePositions(new Set());
     setRevealedCount(0);
     setGameOver(false);
     setMultiplier(1.0);
@@ -164,8 +164,8 @@ const MinesGame = ({ balance, setBalance }: MinesGameProps) => {
   const getTileContent = (index: number) => {
     const tile = gameBoard[index];
     if (tile === 'hidden') return '❓';
-    if (tile === 'gem') return '💎';
-    if (tile === 'mine') return '💣';
+    if (tile === 'revealed-gem') return '💎';
+    if (tile === 'revealed-mine') return '💣';
     return '❓';
   };
 
@@ -174,8 +174,8 @@ const MinesGame = ({ balance, setBalance }: MinesGameProps) => {
     const baseClass = "w-full h-12 border border-slate-600 rounded flex items-center justify-center text-xl transition-all cursor-pointer hover:bg-slate-700";
     
     if (tile === 'hidden') return `${baseClass} bg-slate-800`;
-    if (tile === 'gem') return `${baseClass} bg-green-600 animate-pulse`;
-    if (tile === 'mine') return `${baseClass} bg-red-600 animate-pulse`;
+    if (tile === 'revealed-gem') return `${baseClass} bg-green-600 animate-pulse`;
+    if (tile === 'revealed-mine') return `${baseClass} bg-red-600 animate-pulse`;
     return baseClass;
   };
 

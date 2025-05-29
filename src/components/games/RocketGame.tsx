@@ -85,10 +85,11 @@ const RocketGame = ({ balance, setBalance }: RocketGameProps) => {
 
   const generateCrashPoint = () => {
     const random = Math.random();
+    // Better distribution for more realistic crash points
     if (random < 0.3) return 1.01 + Math.random() * 1.5; // 1.01x - 2.5x (30% chance)
     if (random < 0.6) return 2.5 + Math.random() * 2.5; // 2.5x - 5x (30% chance)
     if (random < 0.85) return 5 + Math.random() * 5; // 5x - 10x (25% chance)
-    return 10 + Math.random() * 10; // 10x - 20x (15% chance)
+    return 10 + Math.random() * 40; // 10x - 50x (15% chance)
   };
 
   const startGame = () => {
@@ -101,7 +102,7 @@ const RocketGame = ({ balance, setBalance }: RocketGameProps) => {
     setBalance(parseFloat((balance - betAmount).toFixed(2)));
     setHasBet(true);
     const newCrashPoint = generateCrashPoint();
-    setCrashPoint(newCrashPoint);
+    setCrashPoint(parseFloat(newCrashPoint.toFixed(2)));
     setGameState('countdown');
     setCountdown(3);
     setMultiplier(1.0);
@@ -125,9 +126,13 @@ const RocketGame = ({ balance, setBalance }: RocketGameProps) => {
     
     intervalRef.current = setInterval(() => {
       setMultiplier(prev => {
-        const increment = Math.random() * 0.03 + 0.01;
+        // Variable increment speed for more realistic flight
+        const baseIncrement = 0.01;
+        const randomFactor = 0.5 + Math.random() * 0.5; // 0.5 to 1.0
+        const increment = baseIncrement * randomFactor;
         const newMultiplier = parseFloat((prev + increment).toFixed(2));
         
+        // Check if we should crash
         if (newMultiplier >= crashPoint) {
           setGameState('crashed');
           playSound('crash');
@@ -139,25 +144,26 @@ const RocketGame = ({ balance, setBalance }: RocketGameProps) => {
             setGameResult('lose');
             setWinAmount(0);
             setShowResult(true);
-            playSound('lose');
+            setTimeout(() => playSound('lose'), 300);
           }
           
           return parseFloat(crashPoint.toFixed(2));
         }
         
-        if (newMultiplier >= autoCashOut && autoCashOut > 1 && hasBet) {
+        // Auto cash out check
+        if (newMultiplier >= autoCashOut && autoCashOut > 1 && hasBet && gameState === 'flying') {
           cashOut(newMultiplier);
           return newMultiplier;
         }
         
         return newMultiplier;
       });
-    }, 100);
+    }, 50); // Faster update for smoother animation
   };
 
   const cashOut = (currentMultiplier?: number) => {
     const finalMultiplier = currentMultiplier || multiplier;
-    if (gameState === 'flying' && hasBet) {
+    if ((gameState === 'flying' || gameState === 'countdown') && hasBet) {
       const winnings = parseFloat((betAmount * finalMultiplier).toFixed(2));
       setBalance(parseFloat((balance + winnings).toFixed(2)));
       setGameState('cashed-out');
@@ -165,6 +171,7 @@ const RocketGame = ({ balance, setBalance }: RocketGameProps) => {
       setWinAmount(winnings);
       setShowResult(true);
       playSound('cashout');
+      setTimeout(() => playSound('win'), 200);
       
       if (intervalRef.current) {
         clearInterval(intervalRef.current);
@@ -193,7 +200,7 @@ const RocketGame = ({ balance, setBalance }: RocketGameProps) => {
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
           <Card className="bg-slate-800 border-slate-700 p-6 text-center max-w-sm">
             <div className={`text-6xl mb-4 ${gameResult === 'win' ? 'animate-bounce' : 'animate-pulse'}`}>
-              {gameResult === 'win' ? '🎉' : '💥'}
+              {gameResult === 'win' ? '🚀🎉' : '💥💣'}
             </div>
             <h3 className={`text-2xl font-bold mb-2 ${gameResult === 'win' ? 'text-green-400' : 'text-red-400'}`}>
               {gameResult === 'win' ? 'You Won!' : 'You Lost!'}
@@ -329,7 +336,7 @@ const RocketGame = ({ balance, setBalance }: RocketGameProps) => {
                   className="w-full bg-yellow-600 hover:bg-yellow-700 animate-pulse"
                   onClick={() => cashOut()}
                 >
-                  Cash Out ({multiplier.toFixed(2)}x)
+                  Cash Out (₿{(betAmount * multiplier).toFixed(2)})
                 </Button>
               )}
 

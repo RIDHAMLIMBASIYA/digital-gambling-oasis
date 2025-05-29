@@ -12,6 +12,7 @@ import RouletteRoyaleGame from '@/components/games/RouletteRoyaleGame';
 import RapidDiceGame from '@/components/games/RapidDiceGame';
 import RoyalAviatorGame from '@/components/games/RoyalAviatorGame';
 import RichesWheelGame from '@/components/games/RichesWheelGame';
+import RoyalPlinkoGame from '@/components/games/RoyalPlinkoGame';
 import ComingSoonGame from '@/components/games/ComingSoonGame';
 import AuthModal from '@/components/auth/AuthModal';
 import WalletModal from '@/components/wallet/WalletModal';
