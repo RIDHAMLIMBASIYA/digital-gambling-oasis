@@ -23,6 +23,7 @@ const WalletModal: React.FC<WalletModalProps> = ({ isOpen, onClose }) => {
   const [withdrawAmount, setWithdrawAmount] = useState('');
   const [loanAmount, setLoanAmount] = useState('');
   const [phoneNumber, setPhoneNumber] = useState('');
+  const [depositPhoneNumber, setDepositPhoneNumber] = useState('');
   const [isProcessing, setIsProcessing] = useState(false);
   const [showConfirmation, setShowConfirmation] = useState(false);
   const [showWithdrawalConfirmation, setShowWithdrawalConfirmation] = useState(false);
@@ -34,33 +35,36 @@ const WalletModal: React.FC<WalletModalProps> = ({ isOpen, onClose }) => {
   };
 
   const playSound = (type: 'success' | 'error' | 'click') => {
-    // Simple sound effects using Web Audio API
-    const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
-    const oscillator = audioContext.createOscillator();
-    const gainNode = audioContext.createGain();
-    
-    oscillator.connect(gainNode);
-    gainNode.connect(audioContext.destination);
-    
-    switch (type) {
-      case 'success':
-        oscillator.frequency.setValueAtTime(800, audioContext.currentTime);
-        oscillator.frequency.setValueAtTime(1000, audioContext.currentTime + 0.1);
-        break;
-      case 'error':
-        oscillator.frequency.setValueAtTime(300, audioContext.currentTime);
-        oscillator.frequency.setValueAtTime(200, audioContext.currentTime + 0.1);
-        break;
-      case 'click':
-        oscillator.frequency.setValueAtTime(600, audioContext.currentTime);
-        break;
+    try {
+      const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
+      const oscillator = audioContext.createOscillator();
+      const gainNode = audioContext.createGain();
+      
+      oscillator.connect(gainNode);
+      gainNode.connect(audioContext.destination);
+      
+      switch (type) {
+        case 'success':
+          oscillator.frequency.setValueAtTime(800, audioContext.currentTime);
+          oscillator.frequency.setValueAtTime(1000, audioContext.currentTime + 0.1);
+          break;
+        case 'error':
+          oscillator.frequency.setValueAtTime(300, audioContext.currentTime);
+          oscillator.frequency.setValueAtTime(200, audioContext.currentTime + 0.1);
+          break;
+        case 'click':
+          oscillator.frequency.setValueAtTime(600, audioContext.currentTime);
+          break;
+      }
+      
+      gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
+      gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.2);
+      
+      oscillator.start(audioContext.currentTime);
+      oscillator.stop(audioContext.currentTime + 0.2);
+    } catch (error) {
+      console.log('Audio not supported');
     }
-    
-    gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
-    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.2);
-    
-    oscillator.start(audioContext.currentTime);
-    oscillator.stop(audioContext.currentTime + 0.2);
   };
 
   const handleDeposit = async () => {
@@ -68,6 +72,12 @@ const WalletModal: React.FC<WalletModalProps> = ({ isOpen, onClose }) => {
     if (amount <= 0) {
       playSound('error');
       toast.error('Please enter a valid deposit amount.');
+      return;
+    }
+
+    if (!depositPhoneNumber) {
+      playSound('error');
+      toast.error('Please enter your phone number for deposit confirmation.');
       return;
     }
 
@@ -121,11 +131,11 @@ const WalletModal: React.FC<WalletModalProps> = ({ isOpen, onClose }) => {
 
   const handleLoan = async () => {
     const amount = parseFloat(loanAmount);
-    const maxLoan = balance * 2; // Max loan is 2x the current balance
+    const maxLoan = balance > 0 ? balance * 2 : 10; // Max loan is 2x balance or minimum ₿10
     
     if (amount <= 0 || amount > maxLoan) {
       playSound('error');
-      toast.error(`Loan amount must be between 0.01 and ${formatMoney(maxLoan)} (2x your balance).`);
+      toast.error(`Loan amount must be between 0.01 and ${formatMoney(maxLoan)}.`);
       return;
     }
 
@@ -219,6 +229,22 @@ const WalletModal: React.FC<WalletModalProps> = ({ isOpen, onClose }) => {
                     disabled={isProcessing}
                   />
                 </div>
+
+                <div>
+                  <Label htmlFor="depositPhone" className="text-white">Phone Number</Label>
+                  <div className="flex mt-2">
+                    <Phone className="w-4 h-4 mt-3 mr-2 text-slate-400" />
+                    <Input
+                      id="depositPhone"
+                      type="tel"
+                      value={depositPhoneNumber}
+                      onChange={(e) => setDepositPhoneNumber(e.target.value)}
+                      className="bg-slate-700 border-slate-600 text-white"
+                      placeholder="+1234567890"
+                      disabled={isProcessing}
+                    />
+                  </div>
+                </div>
                 
                 <div className="grid grid-cols-3 gap-2">
                   <Button 
@@ -257,7 +283,7 @@ const WalletModal: React.FC<WalletModalProps> = ({ isOpen, onClose }) => {
                 <Button 
                   onClick={handleDeposit} 
                   className="w-full bg-green-600 hover:bg-green-700"
-                  disabled={isProcessing || !depositAmount || parseFloat(depositAmount) <= 0}
+                  disabled={isProcessing || !depositAmount || parseFloat(depositAmount) <= 0 || !depositPhoneNumber}
                 >
                   {isProcessing ? 'Processing...' : 'Deposit Funds'}
                 </Button>
@@ -377,7 +403,7 @@ const WalletModal: React.FC<WalletModalProps> = ({ isOpen, onClose }) => {
                   <div className="text-white font-medium">Quick Loan</div>
                 </div>
                 <div className="text-sm text-slate-400 mb-4">
-                  Get instant loans up to ₿{formatMoney(balance * 2)} (2x your balance) with competitive rates
+                  Get instant loans up to ₿{formatMoney(balance > 0 ? balance * 2 : 10)} with competitive rates
                 </div>
                 
                 <div className="space-y-3">
@@ -391,7 +417,7 @@ const WalletModal: React.FC<WalletModalProps> = ({ isOpen, onClose }) => {
                       onChange={(e) => setLoanAmount(e.target.value)}
                       className="bg-slate-700 border-slate-600 text-white mt-2"
                       placeholder="0.00"
-                      max={balance * 2}
+                      max={balance > 0 ? balance * 2 : 10}
                       disabled={isProcessing}
                     />
                   </div>
@@ -400,7 +426,7 @@ const WalletModal: React.FC<WalletModalProps> = ({ isOpen, onClose }) => {
                     <div className="text-yellow-400 text-sm font-medium mb-1">Loan Terms</div>
                     <div className="text-xs text-yellow-200 space-y-1">
                       <div>• Interest Rate: 5% daily</div>
-                      <div>• Maximum Amount: ₿{formatMoney(balance * 2)}</div>
+                      <div>• Maximum Amount: ₿{formatMoney(balance > 0 ? balance * 2 : 10)}</div>
                       <div>• Instant Approval</div>
                       <div>• Flexible Repayment</div>
                     </div>
@@ -409,7 +435,7 @@ const WalletModal: React.FC<WalletModalProps> = ({ isOpen, onClose }) => {
                   <Button 
                     onClick={handleLoan} 
                     className="w-full bg-yellow-600 hover:bg-yellow-700"
-                    disabled={isProcessing || !loanAmount || parseFloat(loanAmount) <= 0 || parseFloat(loanAmount) > balance * 2}
+                    disabled={isProcessing || !loanAmount || parseFloat(loanAmount) <= 0 || parseFloat(loanAmount) > (balance > 0 ? balance * 2 : 10)}
                   >
                     {isProcessing ? 'Processing...' : 'Apply for Loan'}
                   </Button>

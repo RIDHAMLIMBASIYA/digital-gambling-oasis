@@ -1,293 +1,312 @@
-import { useState } from 'react';
+
+import { useState, useEffect } from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Badge } from '@/components/ui/badge';
 
 interface MinesGameProps {
   balance: number;
   setBalance: (balance: number) => void;
 }
 
-type CardSuit = 'hearts' | 'diamonds' | 'clubs' | 'spades';
-type CardValue = 'A' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' | '10' | 'J' | 'Q' | 'K';
-
-interface GameCard {
-  suit: CardSuit;
-  value: CardValue;
-  hidden?: boolean;
-}
-
 const MinesGame = ({ balance, setBalance }: MinesGameProps) => {
-  const [grid, setGrid] = useState<Array<Array<{ revealed: boolean; isMine: boolean; value?: number }>>>([]);
-  const [gameState, setGameState] = useState<'waiting' | 'playing' | 'won' | 'lost'>('waiting');
   const [betAmount, setBetAmount] = useState(0);
   const [mineCount, setMineCount] = useState(3);
-  const [currentMultiplier, setCurrentMultiplier] = useState(1.0);
+  const [gameStarted, setGameStarted] = useState(false);
+  const [gameBoard, setGameBoard] = useState<('hidden' | 'gem' | 'mine')[]>([]);
   const [revealedCount, setRevealedCount] = useState(0);
+  const [gameOver, setGameOver] = useState(false);
+  const [multiplier, setMultiplier] = useState(1.0);
+  const [showResult, setShowResult] = useState(false);
+  const [gameResult, setGameResult] = useState<'win' | 'lose'>('lose');
 
-  const gridSize = 5;
+  const watermark = (
+    <div className="fixed bottom-4 right-4 z-50 bg-black/80 backdrop-blur-sm rounded-lg px-3 py-2 text-white text-sm border border-slate-700">
+      <div className="font-bold">Royal Mines - RIDHAM</div>
+    </div>
+  );
 
-  const initializeGrid = () => {
-    const newGrid = Array(gridSize).fill(null).map(() =>
-      Array(gridSize).fill(null).map(() => ({
-        revealed: false,
-        isMine: false,
-        value: 0
-      }))
-    );
-
-    // Place mines randomly
-    let minesPlaced = 0;
-    while (minesPlaced < mineCount) {
-      const row = Math.floor(Math.random() * gridSize);
-      const col = Math.floor(Math.random() * gridSize);
-      if (!newGrid[row][col].isMine) {
-        newGrid[row][col].isMine = true;
-        minesPlaced++;
+  const playSound = (type: 'win' | 'lose' | 'click' | 'gem' | 'mine' | 'cashout') => {
+    try {
+      const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
+      const oscillator = audioContext.createOscillator();
+      const gainNode = audioContext.createGain();
+      
+      oscillator.connect(gainNode);
+      gainNode.connect(audioContext.destination);
+      
+      switch (type) {
+        case 'gem':
+          oscillator.frequency.setValueAtTime(600, audioContext.currentTime);
+          oscillator.frequency.setValueAtTime(800, audioContext.currentTime + 0.1);
+          break;
+        case 'mine':
+          oscillator.frequency.setValueAtTime(200, audioContext.currentTime);
+          oscillator.frequency.setValueAtTime(100, audioContext.currentTime + 0.3);
+          break;
+        case 'win':
+          oscillator.frequency.setValueAtTime(800, audioContext.currentTime);
+          oscillator.frequency.setValueAtTime(1000, audioContext.currentTime + 0.2);
+          break;
+        case 'lose':
+          oscillator.frequency.setValueAtTime(300, audioContext.currentTime);
+          oscillator.frequency.setValueAtTime(150, audioContext.currentTime + 0.3);
+          break;
+        case 'cashout':
+          oscillator.frequency.setValueAtTime(700, audioContext.currentTime);
+          oscillator.frequency.setValueAtTime(900, audioContext.currentTime + 0.1);
+          break;
+        case 'click':
+          oscillator.frequency.setValueAtTime(600, audioContext.currentTime);
+          break;
       }
+      
+      gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
+      gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+      
+      oscillator.start(audioContext.currentTime);
+      oscillator.stop(audioContext.currentTime + 0.5);
+    } catch (error) {
+      console.log('Audio not supported');
     }
-
-    setGrid(newGrid);
-    setGameState('playing');
-    setRevealedCount(0);
-    setCurrentMultiplier(1.0);
   };
 
-  const revealTile = (row: number, col: number) => {
-    if (gameState !== 'playing' || grid[row][col].revealed) return;
-
-    const newGrid = [...grid];
-    newGrid[row][col].revealed = true;
-
-    if (newGrid[row][col].isMine) {
-      // Game over - reveal all mines
-      newGrid.forEach(row => {
-        row.forEach(cell => {
-          if (cell.isMine) cell.revealed = true;
-        });
-      });
-      setGameState('lost');
-    } else {
-      // Safe tile - calculate new multiplier
-      const newRevealedCount = revealedCount + 1;
-      const safeSpots = gridSize * gridSize - mineCount;
-      const multiplier = Math.pow(safeSpots / (safeSpots - newRevealedCount), newRevealedCount);
-      setCurrentMultiplier(multiplier);
-      setRevealedCount(newRevealedCount);
+  const initializeGame = () => {
+    if (betAmount <= 0 || betAmount > balance) {
+      playSound('lose');
+      return;
     }
 
-    setGrid(newGrid);
+    playSound('click');
+    setBalance(parseFloat((balance - betAmount).toFixed(2)));
+    
+    // Create a new game board
+    const board = Array(25).fill('hidden');
+    const mines = new Set<number>();
+    
+    // Place mines randomly
+    while (mines.size < mineCount) {
+      const position = Math.floor(Math.random() * 25);
+      mines.add(position);
+    }
+    
+    // Set up the board
+    mines.forEach(pos => {
+      board[pos] = 'mine';
+    });
+    
+    setGameBoard(board);
+    setGameStarted(true);
+    setGameOver(false);
+    setRevealedCount(0);
+    setMultiplier(1.0);
+    setShowResult(false);
+  };
+
+  const revealTile = (index: number) => {
+    if (!gameStarted || gameOver || gameBoard[index] !== 'hidden') return;
+
+    const newBoard = [...gameBoard];
+    
+    if (newBoard[index] === 'mine') {
+      // Hit a mine - game over
+      newBoard[index] = 'mine';
+      setGameBoard(newBoard);
+      setGameOver(true);
+      setGameResult('lose');
+      setShowResult(true);
+      playSound('mine');
+      setTimeout(() => playSound('lose'), 300);
+    } else {
+      // Found a gem
+      newBoard[index] = 'gem';
+      setGameBoard(newBoard);
+      const newRevealedCount = revealedCount + 1;
+      setRevealedCount(newRevealedCount);
+      
+      // Calculate multiplier
+      const gemsTotal = 25 - mineCount;
+      const newMultiplier = parseFloat((1 + (newRevealedCount * 0.5)).toFixed(2));
+      setMultiplier(newMultiplier);
+      
+      playSound('gem');
+      
+      // Check if all gems are found
+      if (newRevealedCount === gemsTotal) {
+        setGameOver(true);
+        cashOut();
+      }
+    }
   };
 
   const cashOut = () => {
-    if (gameState === 'playing' && revealedCount > 0) {
-      const winnings = betAmount * currentMultiplier;
-      setBalance(balance + winnings);
-      setGameState('won');
+    if (revealedCount > 0) {
+      const winnings = parseFloat((betAmount * multiplier).toFixed(2));
+      setBalance(parseFloat((balance + winnings).toFixed(2)));
+      setGameOver(true);
+      setGameResult('win');
+      setShowResult(true);
+      playSound('cashout');
+      setTimeout(() => playSound('win'), 200);
     }
   };
 
-  const startNewGame = () => {
-    if (betAmount > balance) return;
-    setBalance(balance - betAmount);
-    initializeGrid();
+  const resetGame = () => {
+    playSound('click');
+    setGameStarted(false);
+    setGameBoard([]);
+    setRevealedCount(0);
+    setGameOver(false);
+    setMultiplier(1.0);
+    setShowResult(false);
   };
 
-  const formatMoney = (amount: number): string => {
-    return amount.toFixed(2);
+  const getTileContent = (index: number) => {
+    const tile = gameBoard[index];
+    if (tile === 'hidden') return '❓';
+    if (tile === 'gem') return '💎';
+    if (tile === 'mine') return '💣';
+    return '❓';
   };
 
-  const playSound = (type: 'win' | 'lose' | 'click' | 'reveal') => {
-    const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
-    const oscillator = audioContext.createOscillator();
-    const gainNode = audioContext.createGain();
+  const getTileClass = (index: number) => {
+    const tile = gameBoard[index];
+    const baseClass = "w-full h-12 border border-slate-600 rounded flex items-center justify-center text-xl transition-all cursor-pointer hover:bg-slate-700";
     
-    oscillator.connect(gainNode);
-    gainNode.connect(audioContext.destination);
-    
-    switch (type) {
-      case 'win':
-        oscillator.frequency.setValueAtTime(800, audioContext.currentTime);
-        oscillator.frequency.setValueAtTime(1200, audioContext.currentTime + 0.1);
-        break;
-      case 'lose':
-        oscillator.frequency.setValueAtTime(300, audioContext.currentTime);
-        oscillator.frequency.setValueAtTime(150, audioContext.currentTime + 0.3);
-        break;
-      case 'click':
-        oscillator.frequency.setValueAtTime(600, audioContext.currentTime);
-        break;
-      case 'reveal':
-        oscillator.frequency.setValueAtTime(400, audioContext.currentTime);
-        oscillator.frequency.setValueAtTime(600, audioContext.currentTime + 0.1);
-        break;
-    }
-    
-    gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
-    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
-    
-    oscillator.start(audioContext.currentTime);
-    oscillator.stop(audioContext.currentTime + 0.5);
+    if (tile === 'hidden') return `${baseClass} bg-slate-800`;
+    if (tile === 'gem') return `${baseClass} bg-green-600 animate-pulse`;
+    if (tile === 'mine') return `${baseClass} bg-red-600 animate-pulse`;
+    return baseClass;
   };
 
   return (
-    <div className="max-w-6xl mx-auto space-y-6">
-      {/* Professional Watermark */}
-      <div className="fixed bottom-4 right-4 z-50 bg-black/80 backdrop-blur-sm rounded-lg px-3 py-2 text-white text-sm border border-slate-700">
-        <div className="font-bold">Royal Mines - RIDHAM</div>
-      </div>
+    <div className="max-w-4xl mx-auto space-y-6">
+      {watermark}
+      
+      {/* Result Popup */}
+      {showResult && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+          <Card className="bg-slate-800 border-slate-700 p-6 text-center max-w-sm">
+            <div className={`text-6xl mb-4 ${gameResult === 'win' ? 'animate-bounce' : 'animate-pulse'}`}>
+              {gameResult === 'win' ? '💎🎉' : '💣💥'}
+            </div>
+            <h3 className={`text-2xl font-bold mb-2 ${gameResult === 'win' ? 'text-green-400' : 'text-red-400'}`}>
+              {gameResult === 'win' ? 'Gems Found!' : 'Mine Exploded!'}
+            </h3>
+            <p className="text-white mb-4">
+              {gameResult === 'win' 
+                ? `You found ${revealedCount} gems and won ₿${(betAmount * multiplier).toFixed(2)}!`
+                : `You hit a mine! Better luck next time.`
+              }
+            </p>
+            <Button onClick={() => setShowResult(false)} className="w-full">
+              Continue
+            </Button>
+          </Card>
+        </div>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Game Board */}
         <div className="lg:col-span-2">
           <Card className="bg-slate-800/50 border-slate-700 p-6">
-            <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-2xl font-bold text-white">Mines</h2>
-              <Badge variant="outline" className="bg-slate-700">
-                {revealedCount} tiles revealed
-              </Badge>
+            <div className="grid grid-cols-5 gap-2 mb-4">
+              {Array(25).fill(0).map((_, index) => (
+                <button
+                  key={index}
+                  className={getTileClass(index)}
+                  onClick={() => revealTile(index)}
+                  disabled={!gameStarted || gameOver}
+                >
+                  {getTileContent(index)}
+                </button>
+              ))}
             </div>
             
-            <div className="grid grid-cols-5 gap-2 max-w-md mx-auto mb-6">
-              {grid.map((row, rowIndex) =>
-                row.map((cell, colIndex) => (
-                  <button
-                    key={`${rowIndex}-${colIndex}`}
-                    className={`
-                      aspect-square rounded-lg border-2 transition-all duration-200 text-2xl font-bold
-                      ${cell.revealed
-                        ? cell.isMine
-                          ? 'bg-red-500 border-red-400 text-white'
-                          : 'bg-green-500 border-green-400 text-white'
-                        : 'bg-slate-700 border-slate-600 hover:border-slate-500 hover:bg-slate-600'
-                      }
-                      ${gameState === 'playing' && !cell.revealed ? 'cursor-pointer' : 'cursor-default'}
-                    `}
-                    onClick={() => revealTile(rowIndex, colIndex)}
-                    disabled={gameState !== 'playing' || cell.revealed}
-                  >
-                    {cell.revealed && (cell.isMine ? '💣' : '💎')}
-                  </button>
-                ))
-              )}
-            </div>
-
-            {gameState === 'playing' && revealedCount > 0 && (
-              <div className="text-center mb-4">
-                <div className="text-3xl font-bold text-green-400 mb-2">
-                  {currentMultiplier.toFixed(2)}x
+            {gameStarted && !gameOver && (
+              <div className="text-center">
+                <div className="text-2xl font-bold text-white mb-2">
+                  Current Multiplier: {multiplier.toFixed(2)}x
                 </div>
                 <div className="text-slate-400">
-                  Potential win: ₿ {(betAmount * currentMultiplier).toFixed(8)}
-                </div>
-              </div>
-            )}
-
-            {gameState === 'lost' && (
-              <div className="text-center mb-4">
-                <div className="text-2xl font-bold text-red-400 mb-2">Game Over!</div>
-                <div className="text-slate-400">You hit a mine!</div>
-              </div>
-            )}
-
-            {gameState === 'won' && (
-              <div className="text-center mb-4">
-                <div className="text-2xl font-bold text-green-400 mb-2">You Won!</div>
-                <div className="text-slate-400">
-                  Winnings: ₿ {(betAmount * currentMultiplier).toFixed(8)}
+                  Gems found: {revealedCount} | Potential win: ₿{(betAmount * multiplier).toFixed(2)}
                 </div>
               </div>
             )}
           </Card>
         </div>
 
-        {/* Controls */}
+        {/* Game Controls */}
         <div className="space-y-4">
           <Card className="bg-slate-800/50 border-slate-700 p-6">
-            <h3 className="text-lg font-semibold text-white mb-4">Game Controls</h3>
+            <h3 className="text-lg font-semibold text-white mb-4">Game Settings</h3>
             
             <div className="space-y-4">
               <div>
                 <label className="block text-sm text-slate-400 mb-2">Bet Amount</label>
-                <div className="flex gap-2">
-                  <Input
-                    type="number"
-                    step="0.00000001"
-                    value={betAmount}
-                    onChange={(e) => setBetAmount(parseFloat(e.target.value) || 0)}
-                    className="bg-slate-700 border-slate-600"
-                    placeholder="0.00000000"
-                  />
-                  <Button variant="outline" size="sm" onClick={() => setBetAmount(betAmount / 2)}>
-                    ½
-                  </Button>
-                  <Button variant="outline" size="sm" onClick={() => setBetAmount(betAmount * 2)}>
-                    2×
-                  </Button>
-                </div>
+                <Input
+                  type="number"
+                  step="0.01"
+                  value={betAmount}
+                  onChange={(e) => setBetAmount(parseFloat(e.target.value) || 0)}
+                  className="bg-slate-700 border-slate-600"
+                  placeholder="0.00"
+                  disabled={gameStarted}
+                />
               </div>
 
               <div>
-                <label className="block text-sm text-slate-400 mb-2">Mines</label>
-                <Select value={mineCount.toString()} onValueChange={(value) => setMineCount(parseInt(value))}>
-                  <SelectTrigger className="bg-slate-700 border-slate-600">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(num => (
-                      <SelectItem key={num} value={num.toString()}>{num}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <label className="block text-sm text-slate-400 mb-2">Number of Mines</label>
+                <Input
+                  type="number"
+                  min="1"
+                  max="24"
+                  value={mineCount}
+                  onChange={(e) => setMineCount(parseInt(e.target.value) || 3)}
+                  className="bg-slate-700 border-slate-600"
+                  disabled={gameStarted}
+                />
               </div>
 
-              {gameState === 'waiting' && (
+              {!gameStarted ? (
                 <Button 
                   className="w-full bg-green-600 hover:bg-green-700"
-                  onClick={startNewGame}
+                  onClick={initializeGame}
                   disabled={betAmount <= 0 || betAmount > balance}
                 >
-                  Start Game
+                  Start Game (₿ {betAmount.toFixed(2)})
                 </Button>
-              )}
-
-              {gameState === 'playing' && revealedCount > 0 && (
-                <Button 
-                  className="w-full bg-yellow-600 hover:bg-yellow-700"
-                  onClick={cashOut}
-                >
-                  Cash Out ({currentMultiplier.toFixed(2)}x)
-                </Button>
-              )}
-
-              {(gameState === 'won' || gameState === 'lost') && (
-                <Button 
-                  className="w-full bg-blue-600 hover:bg-blue-700"
-                  onClick={() => setGameState('waiting')}
-                >
-                  New Game
-                </Button>
+              ) : (
+                <div className="space-y-2">
+                  {!gameOver && revealedCount > 0 && (
+                    <Button 
+                      className="w-full bg-yellow-600 hover:bg-yellow-700"
+                      onClick={cashOut}
+                    >
+                      Cash Out (₿ {(betAmount * multiplier).toFixed(2)})
+                    </Button>
+                  )}
+                  
+                  {gameOver && (
+                    <Button 
+                      className="w-full bg-blue-600 hover:bg-blue-700"
+                      onClick={resetGame}
+                    >
+                      New Game
+                    </Button>
+                  )}
+                </div>
               )}
             </div>
           </Card>
 
           <Card className="bg-slate-800/50 border-slate-700 p-6">
-            <h4 className="text-sm font-semibold text-slate-400 mb-2">Game Stats</h4>
-            <div className="space-y-2 text-sm">
-              <div className="flex justify-between">
-                <span className="text-slate-400">Safe Tiles:</span>
-                <span className="text-white">{gridSize * gridSize - mineCount}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-slate-400">Mines:</span>
-                <span className="text-white">{mineCount}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-slate-400">Current Multiplier:</span>
-                <span className="text-green-400">{currentMultiplier.toFixed(2)}x</span>
-              </div>
+            <h4 className="text-sm font-semibold text-slate-400 mb-4">Game Rules</h4>
+            <div className="text-xs text-slate-400 space-y-2">
+              <div>• Click tiles to reveal gems 💎</div>
+              <div>• Avoid mines 💣 or lose your bet</div>
+              <div>• Cash out anytime to secure winnings</div>
+              <div>• More gems = higher multiplier</div>
             </div>
           </Card>
         </div>

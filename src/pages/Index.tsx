@@ -1,3 +1,4 @@
+
 import { useState, useMemo } from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -9,6 +10,8 @@ import DragonTowerGame from '@/components/games/DragonTowerGame';
 import RoyalBlackjackGame from '@/components/games/RoyalBlackjackGame';
 import RouletteRoyaleGame from '@/components/games/RouletteRoyaleGame';
 import RapidDiceGame from '@/components/games/RapidDiceGame';
+import RoyalAviatorGame from '@/components/games/RoyalAviatorGame';
+import RichesWheelGame from '@/components/games/RichesWheelGame';
 import ComingSoonGame from '@/components/games/ComingSoonGame';
 import AuthModal from '@/components/auth/AuthModal';
 import WalletModal from '@/components/wallet/WalletModal';
@@ -24,7 +27,7 @@ const Index = () => {
   
   const { user, balance, setBalance, logout } = useAuth();
 
-  const playSound = (type: 'click' | 'nav') => {
+  const playSound = (type: 'click' | 'nav' | 'login' | 'logout') => {
     try {
       const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
       const oscillator = audioContext.createOscillator();
@@ -39,6 +42,14 @@ const Index = () => {
           break;
         case 'nav':
           oscillator.frequency.setValueAtTime(800, audioContext.currentTime);
+          break;
+        case 'login':
+          oscillator.frequency.setValueAtTime(700, audioContext.currentTime);
+          oscillator.frequency.setValueAtTime(900, audioContext.currentTime + 0.1);
+          break;
+        case 'logout':
+          oscillator.frequency.setValueAtTime(500, audioContext.currentTime);
+          oscillator.frequency.setValueAtTime(300, audioContext.currentTime + 0.1);
           break;
       }
       
@@ -59,33 +70,34 @@ const Index = () => {
     { id: 'rblackjack', name: 'Royal Blackjack', icon: '🃏', players: '3,856', implemented: true },
     { id: 'rroulette', name: 'Roulette Royale', icon: '🎰', players: '5,123', implemented: true },
     { id: 'rdice', name: 'Rapid Dice', icon: '🎲', players: '4,567', implemented: true },
+    { id: 'raviator', name: 'Royal Aviator', icon: '✈️', players: '4,321', implemented: true },
+    { id: 'rwheel', name: 'Riches Wheel', icon: '🎡', players: '3,234', implemented: true },
     { id: 'rbaccarat', name: 'Royal Baccarat', icon: '♠️', players: '2,341', implemented: false },
     { id: 'rplinko', name: 'Royal Plinko', icon: '⚪', players: '3,789', implemented: false },
     { id: 'rlimbo', name: 'Risky Limbo', icon: '📈', players: '2,945', implemented: false },
     { id: 'rkeno', name: 'Royal Keno', icon: '🔢', players: '1,876', implemented: false },
-    { id: 'rwheel', name: 'Riches Wheel', icon: '🎡', players: '3,234', implemented: false },
     { id: 'rcoinflip', name: 'Rapid Coin Flip', icon: '🪙', players: '4,123', implemented: false },
     { id: 'rhilo', name: 'Royal HiLo', icon: '📊', players: '2,654', implemented: false },
     { id: 'rslots', name: 'Royal Slots', icon: '🎰', players: '7,890', implemented: false },
     { id: 'rpoker', name: 'Royal Poker', icon: '♦️', players: '3,567', implemented: false },
     { id: 'rcrash', name: 'Rapid Crash', icon: '💥', players: '5,432', implemented: false },
-    { id: 'raviator', name: 'Royal Aviator', icon: '✈️', players: '4,321', implemented: false },
     { id: 'rspaceman', name: 'Rocket Spaceman', icon: '👨‍🚀', players: '2,876', implemented: false }
   ];
 
   const filteredGames = useMemo(() => {
     if (!searchQuery.trim()) return games;
     return games.filter(game => 
-      game.name.toLowerCase().includes(searchQuery.toLowerCase())
+      game.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      game.icon.includes(searchQuery)
     );
-  }, [searchQuery, games]);
+  }, [searchQuery]);
 
   const formatBalance = (amount: number): string => {
     return amount.toFixed(2);
   };
 
   const handleAuthModal = (mode: 'login' | 'register') => {
-    playSound('click');
+    playSound(mode === 'login' ? 'login' : 'click');
     setAuthMode(mode);
     setAuthModalOpen(true);
   };
@@ -96,6 +108,11 @@ const Index = () => {
     playSound('nav');
     setActiveGame(gameId);
     closeSidebar();
+  };
+
+  const handleLogout = () => {
+    playSound('logout');
+    logout();
   };
 
   const renderActiveGame = () => {
@@ -124,6 +141,10 @@ const Index = () => {
         return <RouletteRoyaleGame balance={balance} setBalance={setBalance} />;
       case 'rdice':
         return <RapidDiceGame balance={balance} setBalance={setBalance} />;
+      case 'raviator':
+        return <RoyalAviatorGame balance={balance} setBalance={setBalance} />;
+      case 'rwheel':
+        return <RichesWheelGame balance={balance} setBalance={setBalance} />;
       default:
         return (
           <div className="space-y-8">
@@ -265,10 +286,7 @@ const Index = () => {
                 <Button 
                   variant="ghost" 
                   size="sm"
-                  onClick={() => {
-                    playSound('click');
-                    logout();
-                  }}
+                  onClick={handleLogout}
                   className="text-red-400 hover:text-red-300 p-2"
                 >
                   <LogOut className="w-3 h-3 md:w-4 md:h-4" />

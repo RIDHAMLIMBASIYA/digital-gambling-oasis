@@ -17,16 +17,19 @@ const RocketGame = ({ balance, setBalance }: RocketGameProps) => {
   const [crashPoint, setCrashPoint] = useState(0);
   const [autoCashOut, setAutoCashOut] = useState(2.0);
   const [countdown, setCountdown] = useState(5);
+  const [hasBet, setHasBet] = useState(false);
+  const [showResult, setShowResult] = useState(false);
+  const [gameResult, setGameResult] = useState<'win' | 'lose'>('lose');
+  const [winAmount, setWinAmount] = useState(0);
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
 
-  // Professional Watermark
   const watermark = (
     <div className="fixed bottom-4 right-4 z-50 bg-black/80 backdrop-blur-sm rounded-lg px-3 py-2 text-white text-sm border border-slate-700">
       <div className="font-bold">Rocket Rush - RIDHAM</div>
     </div>
   );
 
-  const playSound = (type: 'win' | 'lose' | 'click' | 'rocket' | 'crash') => {
+  const playSound = (type: 'win' | 'lose' | 'click' | 'rocket' | 'crash' | 'cashout') => {
     try {
       const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
       const oscillator = audioContext.createOscillator();
@@ -47,10 +50,15 @@ const RocketGame = ({ balance, setBalance }: RocketGameProps) => {
         case 'win':
           oscillator.frequency.setValueAtTime(800, audioContext.currentTime);
           oscillator.frequency.setValueAtTime(1200, audioContext.currentTime + 0.1);
+          oscillator.frequency.setValueAtTime(1000, audioContext.currentTime + 0.2);
           break;
         case 'lose':
           oscillator.frequency.setValueAtTime(300, audioContext.currentTime);
           oscillator.frequency.setValueAtTime(150, audioContext.currentTime + 0.3);
+          break;
+        case 'cashout':
+          oscillator.frequency.setValueAtTime(600, audioContext.currentTime);
+          oscillator.frequency.setValueAtTime(800, audioContext.currentTime + 0.1);
           break;
         case 'click':
           oscillator.frequency.setValueAtTime(600, audioContext.currentTime);
@@ -76,11 +84,11 @@ const RocketGame = ({ balance, setBalance }: RocketGameProps) => {
   }, []);
 
   const generateCrashPoint = () => {
-    // Generate a crash point between 1.01x and 15x with weighted probability
     const random = Math.random();
-    if (random < 0.5) return 1.01 + Math.random() * 2; // 1.01x - 3x (50% chance)
-    if (random < 0.8) return 3 + Math.random() * 5; // 3x - 8x (30% chance)
-    return 8 + Math.random() * 7; // 8x - 15x (20% chance)
+    if (random < 0.3) return 1.01 + Math.random() * 1.5; // 1.01x - 2.5x (30% chance)
+    if (random < 0.6) return 2.5 + Math.random() * 2.5; // 2.5x - 5x (30% chance)
+    if (random < 0.85) return 5 + Math.random() * 5; // 5x - 10x (25% chance)
+    return 10 + Math.random() * 10; // 10x - 20x (15% chance)
   };
 
   const startGame = () => {
@@ -90,12 +98,14 @@ const RocketGame = ({ balance, setBalance }: RocketGameProps) => {
     }
     
     playSound('click');
-    setBalance(balance - betAmount);
+    setBalance(parseFloat((balance - betAmount).toFixed(2)));
+    setHasBet(true);
     const newCrashPoint = generateCrashPoint();
     setCrashPoint(newCrashPoint);
     setGameState('countdown');
     setCountdown(3);
     setMultiplier(1.0);
+    setShowResult(false);
 
     const countdownInterval = setInterval(() => {
       setCountdown(prev => {
@@ -115,8 +125,8 @@ const RocketGame = ({ balance, setBalance }: RocketGameProps) => {
     
     intervalRef.current = setInterval(() => {
       setMultiplier(prev => {
-        const increment = Math.random() * 0.02 + 0.01; // Random increment between 0.01 and 0.03
-        const newMultiplier = prev + increment;
+        const increment = Math.random() * 0.03 + 0.01;
+        const newMultiplier = parseFloat((prev + increment).toFixed(2));
         
         if (newMultiplier >= crashPoint) {
           setGameState('crashed');
@@ -124,11 +134,18 @@ const RocketGame = ({ balance, setBalance }: RocketGameProps) => {
           if (intervalRef.current) {
             clearInterval(intervalRef.current);
           }
-          return crashPoint;
+          
+          if (hasBet) {
+            setGameResult('lose');
+            setWinAmount(0);
+            setShowResult(true);
+            playSound('lose');
+          }
+          
+          return parseFloat(crashPoint.toFixed(2));
         }
         
-        // Auto cash out
-        if (newMultiplier >= autoCashOut && autoCashOut > 1) {
+        if (newMultiplier >= autoCashOut && autoCashOut > 1 && hasBet) {
           cashOut(newMultiplier);
           return newMultiplier;
         }
@@ -140,11 +157,14 @@ const RocketGame = ({ balance, setBalance }: RocketGameProps) => {
 
   const cashOut = (currentMultiplier?: number) => {
     const finalMultiplier = currentMultiplier || multiplier;
-    if (gameState === 'flying') {
-      const winnings = betAmount * finalMultiplier;
-      setBalance(balance + winnings);
+    if (gameState === 'flying' && hasBet) {
+      const winnings = parseFloat((betAmount * finalMultiplier).toFixed(2));
+      setBalance(parseFloat((balance + winnings).toFixed(2)));
       setGameState('cashed-out');
-      playSound('win');
+      setGameResult('win');
+      setWinAmount(winnings);
+      setShowResult(true);
+      playSound('cashout');
       
       if (intervalRef.current) {
         clearInterval(intervalRef.current);
@@ -157,6 +177,8 @@ const RocketGame = ({ balance, setBalance }: RocketGameProps) => {
     setGameState('waiting');
     setMultiplier(1.0);
     setCrashPoint(0);
+    setHasBet(false);
+    setShowResult(false);
     if (intervalRef.current) {
       clearInterval(intervalRef.current);
     }
@@ -166,12 +188,34 @@ const RocketGame = ({ balance, setBalance }: RocketGameProps) => {
     <div className="max-w-6xl mx-auto space-y-6">
       {watermark}
       
+      {/* Result Popup */}
+      {showResult && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+          <Card className="bg-slate-800 border-slate-700 p-6 text-center max-w-sm">
+            <div className={`text-6xl mb-4 ${gameResult === 'win' ? 'animate-bounce' : 'animate-pulse'}`}>
+              {gameResult === 'win' ? '🎉' : '💥'}
+            </div>
+            <h3 className={`text-2xl font-bold mb-2 ${gameResult === 'win' ? 'text-green-400' : 'text-red-400'}`}>
+              {gameResult === 'win' ? 'You Won!' : 'You Lost!'}
+            </h3>
+            <p className="text-white mb-4">
+              {gameResult === 'win' 
+                ? `Cashed out at ${multiplier.toFixed(2)}x for ₿${winAmount.toFixed(2)}!`
+                : `Rocket crashed at ${multiplier.toFixed(2)}x!`
+              }
+            </p>
+            <Button onClick={() => setShowResult(false)} className="w-full">
+              Continue
+            </Button>
+          </Card>
+        </div>
+      )}
+      
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Game Display */}
         <div className="lg:col-span-2">
           <Card className="bg-slate-800/50 border-slate-700 p-6 h-96">
             <div className="h-full flex flex-col items-center justify-center relative overflow-hidden">
-              {/* Background */}
               <div className="absolute inset-0 bg-gradient-to-t from-slate-900 to-blue-900/20"></div>
               
               {gameState === 'waiting' && (
@@ -213,7 +257,6 @@ const RocketGame = ({ balance, setBalance }: RocketGameProps) => {
                 </div>
               )}
 
-              {/* Multiplier trail effect */}
               {gameState === 'flying' && (
                 <div className="absolute bottom-0 left-0 right-0 h-2 bg-gradient-to-r from-green-400 to-yellow-400 animate-pulse"></div>
               )}
@@ -281,7 +324,7 @@ const RocketGame = ({ balance, setBalance }: RocketGameProps) => {
                 </Button>
               )}
 
-              {gameState === 'flying' && (
+              {gameState === 'flying' && hasBet && (
                 <Button 
                   className="w-full bg-yellow-600 hover:bg-yellow-700 animate-pulse"
                   onClick={() => cashOut()}
