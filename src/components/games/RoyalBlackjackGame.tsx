@@ -101,7 +101,7 @@ const RoyalBlackjackGame = ({ balance, setBalance }: RoyalBlackjackGameProps) =>
     let deckIndex = 0;
     
     while (calculateHandValue(newDealerHand) < 17) {
-      newDealerHand.push(deck[deckIndex]);
+      newDealerHand.push({ suit: deck[deckIndex].suit, value: deck[deckIndex].value, hidden: false });
       deckIndex++;
     }
     
