@@ -1,10 +1,8 @@
-
 import { useState, useEffect, useRef } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Plane, TrendingUp } from 'lucide-react';
 
 interface RoyalAviatorGameProps {
@@ -22,28 +20,11 @@ const RoyalAviatorGame = ({ balance, setBalance }: RoyalAviatorGameProps) => {
   const [gameResult, setGameResult] = useState<'win' | 'lose'>('lose');
   const [autoCashOut, setAutoCashOut] = useState(2.0);
   const [gameHistory, setGameHistory] = useState<number[]>([]);
-  const [currency, setCurrency] = useState('BTC');
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
   const crashPointRef = useRef<number>(0);
 
-  const currencies = {
-    BTC: { symbol: '₿', rate: 1, name: 'Bitcoin' },
-    USD: { symbol: '$', rate: 50000, name: 'US Dollar' },
-    EUR: { symbol: '€', rate: 45000, name: 'Euro' },
-    GBP: { symbol: '£', rate: 40000, name: 'British Pound' },
-    INR: { symbol: '₹', rate: 4200000, name: 'Indian Rupee' },
-    JPY: { symbol: '¥', rate: 7500000, name: 'Japanese Yen' },
-    CAD: { symbol: 'C$', rate: 68000, name: 'Canadian Dollar' },
-    AUD: { symbol: 'A$', rate: 75000, name: 'Australian Dollar' }
-  };
-
   const formatCurrency = (amount: number) => {
-    const curr = currencies[currency as keyof typeof currencies];
-    const convertedAmount = amount * curr.rate;
-    return `${curr.symbol} ${convertedAmount.toLocaleString('en-US', { 
-      minimumFractionDigits: currency === 'BTC' ? 2 : 0,
-      maximumFractionDigits: currency === 'BTC' ? 2 : 0
-    })}`;
+    return `₿ ${amount.toFixed(2)}`;
   };
 
   const watermark = (
@@ -316,22 +297,6 @@ const RoyalAviatorGame = ({ balance, setBalance }: RoyalAviatorGameProps) => {
                 <CardTitle className="text-white text-lg">Flight Controls</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div>
-                  <label className="block text-sm text-gray-400 mb-2">Currency</label>
-                  <Select value={currency} onValueChange={setCurrency}>
-                    <SelectTrigger className="bg-[#0f1419] border-[#2f4553] text-white">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent className="bg-[#1a2c38] border-[#2f4553]">
-                      {Object.entries(currencies).map(([code, curr]) => (
-                        <SelectItem key={code} value={code} className="text-white hover:bg-[#2f4553]">
-                          {curr.symbol} {curr.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-
                 <div>
                   <label className="block text-sm text-gray-400 mb-2">Bet Amount</label>
                   <div className="flex gap-2">
