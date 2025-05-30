@@ -81,7 +81,8 @@ const RiskyLimbo = ({ balance, setBalance }: RiskyLimboProps) => {
       
       if (randomResult >= targetMultiplier) {
         const winnings = parseFloat((betAmount * targetMultiplier).toFixed(2));
-        setBalance(prevBalance => parseFloat((prevBalance + winnings).toFixed(2)));
+        const newBalance = parseFloat((balance - betAmount + winnings).toFixed(2));
+        setBalance(newBalance);
         setGameResult('win');
         playSound('win');
       } else {

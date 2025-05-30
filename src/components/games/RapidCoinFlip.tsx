@@ -76,7 +76,8 @@ const RapidCoinFlip = ({ balance, setBalance }: RapidCoinFlipProps) => {
       
       if (coinResult === selectedSide) {
         const winnings = parseFloat((betAmount * 1.98).toFixed(2));
-        setBalance(prevBalance => parseFloat((prevBalance + winnings).toFixed(2)));
+        const newBalance = parseFloat((balance - betAmount + winnings).toFixed(2));
+        setBalance(newBalance);
         setGameResult('win');
         playSound('win');
       } else {

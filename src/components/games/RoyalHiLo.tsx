@@ -123,7 +123,8 @@ const RoyalHiLo = ({ balance, setBalance }: RoyalHiLoProps) => {
   const cashOut = () => {
     if (multiplier > 1.0) {
       const winnings = parseFloat((betAmount * multiplier).toFixed(2));
-      setBalance(prevBalance => parseFloat((prevBalance + winnings).toFixed(2)));
+      const newBalance = parseFloat((balance - betAmount + winnings).toFixed(2));
+      setBalance(newBalance);
       setGameResult('win');
       setShowResult(true);
       playSound('cashout');
