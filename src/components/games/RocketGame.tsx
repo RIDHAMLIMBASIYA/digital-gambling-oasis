@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -83,32 +82,39 @@ const RocketGame = ({ balance, setBalance }: RocketGameProps) => {
     setGameState('flying');
     setMultiplier(1.00);
     
-    // Generate crash point with better distribution
-    crashPointRef.current = parseFloat((1 + Math.pow(Math.random(), 2) * 10).toFixed(2));
+    // Generate crash point with better distribution and ensure it's at least 1.01
+    const randomValue = Math.random();
+    crashPointRef.current = parseFloat((1.01 + Math.pow(randomValue, 3) * 15).toFixed(2));
+    
+    console.log('Game started - Crash point:', crashPointRef.current);
     
     playSound('rocket');
     
     // Start multiplier animation
     intervalRef.current = setInterval(() => {
       setMultiplier(prev => {
-        const increment = 0.01 + Math.random() * 0.01; // Variable speed
+        const increment = 0.01; // Fixed increment for consistent behavior
         const newMultiplier = parseFloat((prev + increment).toFixed(2));
         
-        // Auto cash out
-        if (newMultiplier >= autoCashOut && autoCashOut > 1) {
-          cashOut(newMultiplier);
-          return newMultiplier;
-        }
+        console.log('Current multiplier:', newMultiplier, 'Crash point:', crashPointRef.current);
         
-        // Check for crash
+        // Check for crash FIRST (before auto cash out)
         if (newMultiplier >= crashPointRef.current) {
+          console.log('CRASH! Multiplier reached crash point');
           crash();
           return crashPointRef.current;
         }
         
+        // Auto cash out (only if we haven't crashed)
+        if (newMultiplier >= autoCashOut && autoCashOut > 1) {
+          console.log('Auto cash out triggered at:', newMultiplier);
+          cashOut(newMultiplier);
+          return newMultiplier;
+        }
+        
         return newMultiplier;
       });
-    }, 50);
+    }, 100); // Slightly slower for better visibility
   };
 
   const cashOut = (currentMultiplier?: number) => {
@@ -116,6 +122,8 @@ const RocketGame = ({ balance, setBalance }: RocketGameProps) => {
     
     const finalMultiplier = currentMultiplier || multiplier;
     const winAmount = parseFloat((betAmount * finalMultiplier).toFixed(2));
+    
+    console.log('Cashing out at:', finalMultiplier, 'Win amount:', winAmount);
     
     setBalance(parseFloat((balance + winAmount).toFixed(2)));
     setGameState('cashed-out');
@@ -138,6 +146,7 @@ const RocketGame = ({ balance, setBalance }: RocketGameProps) => {
   };
 
   const crash = () => {
+    console.log('Game crashed at:', crashPointRef.current);
     setGameState('crashed');
     setIsPlaying(false);
     
@@ -347,6 +356,12 @@ const RocketGame = ({ balance, setBalance }: RocketGameProps) => {
                   <div className="flex justify-between">
                     <span className="text-gray-400">Auto Cash Out:</span>
                     <span className="text-yellow-400 font-bold">{autoCashOut.toFixed(2)}x</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-gray-400">Next Crash Point:</span>
+                    <span className="text-red-400 font-bold">
+                      {gameState === 'flying' ? '???' : crashPointRef.current.toFixed(2)}x
+                    </span>
                   </div>
                 </div>
               </CardContent>
