@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -7,7 +6,7 @@ import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card } from '@/components/ui/card';
 import { useAuth } from '@/contexts/AuthContext';
-import { Wallet, TrendingUp, DollarSign, Calendar, CreditCard, Phone } from 'lucide-react';
+import { Wallet, TrendingUp, DollarSign, Calendar, CreditCard, Mail } from 'lucide-react';
 import PaymentConfirmation from './PaymentConfirmation';
 import WithdrawalConfirmation from './WithdrawalConfirmation';
 import { toast } from 'sonner';
@@ -22,8 +21,8 @@ const WalletModal: React.FC<WalletModalProps> = ({ isOpen, onClose }) => {
   const [depositAmount, setDepositAmount] = useState('');
   const [withdrawAmount, setWithdrawAmount] = useState('');
   const [loanAmount, setLoanAmount] = useState('');
-  const [phoneNumber, setPhoneNumber] = useState('');
-  const [depositPhoneNumber, setDepositPhoneNumber] = useState('');
+  const [email, setEmail] = useState('');
+  const [depositEmail, setDepositEmail] = useState('');
   const [isProcessing, setIsProcessing] = useState(false);
   const [showConfirmation, setShowConfirmation] = useState(false);
   const [showWithdrawalConfirmation, setShowWithdrawalConfirmation] = useState(false);
@@ -75,9 +74,9 @@ const WalletModal: React.FC<WalletModalProps> = ({ isOpen, onClose }) => {
       return;
     }
 
-    if (!depositPhoneNumber) {
+    if (!depositEmail) {
       playSound('error');
-      toast.error('Please enter your phone number for deposit confirmation.');
+      toast.error('Please enter your email address for deposit confirmation.');
       return;
     }
 
@@ -109,9 +108,9 @@ const WalletModal: React.FC<WalletModalProps> = ({ isOpen, onClose }) => {
       return;
     }
 
-    if (!phoneNumber) {
+    if (!email) {
       playSound('error');
-      toast.error('Please enter your phone number for withdrawal confirmation.');
+      toast.error('Please enter your email address for withdrawal confirmation.');
       return;
     }
 
@@ -231,16 +230,16 @@ const WalletModal: React.FC<WalletModalProps> = ({ isOpen, onClose }) => {
                 </div>
 
                 <div>
-                  <Label htmlFor="depositPhone" className="text-white">Phone Number</Label>
+                  <Label htmlFor="depositEmail" className="text-white">Email Address</Label>
                   <div className="flex mt-2">
-                    <Phone className="w-4 h-4 mt-3 mr-2 text-slate-400" />
+                    <Mail className="w-4 h-4 mt-3 mr-2 text-slate-400" />
                     <Input
-                      id="depositPhone"
-                      type="tel"
-                      value={depositPhoneNumber}
-                      onChange={(e) => setDepositPhoneNumber(e.target.value)}
+                      id="depositEmail"
+                      type="email"
+                      value={depositEmail}
+                      onChange={(e) => setDepositEmail(e.target.value)}
                       className="bg-slate-700 border-slate-600 text-white"
-                      placeholder="+1234567890"
+                      placeholder="your@email.com"
                       disabled={isProcessing}
                     />
                   </div>
@@ -283,7 +282,7 @@ const WalletModal: React.FC<WalletModalProps> = ({ isOpen, onClose }) => {
                 <Button 
                   onClick={handleDeposit} 
                   className="w-full bg-green-600 hover:bg-green-700"
-                  disabled={isProcessing || !depositAmount || parseFloat(depositAmount) <= 0 || !depositPhoneNumber}
+                  disabled={isProcessing || !depositAmount || parseFloat(depositAmount) <= 0 || !depositEmail}
                 >
                   {isProcessing ? 'Processing...' : 'Deposit Funds'}
                 </Button>
@@ -307,16 +306,16 @@ const WalletModal: React.FC<WalletModalProps> = ({ isOpen, onClose }) => {
                 </div>
                 
                 <div>
-                  <Label htmlFor="phone" className="text-white">Phone Number</Label>
+                  <Label htmlFor="email" className="text-white">Email Address</Label>
                   <div className="flex mt-2">
-                    <Phone className="w-4 h-4 mt-3 mr-2 text-slate-400" />
+                    <Mail className="w-4 h-4 mt-3 mr-2 text-slate-400" />
                     <Input
-                      id="phone"
-                      type="tel"
-                      value={phoneNumber}
-                      onChange={(e) => setPhoneNumber(e.target.value)}
+                      id="email"
+                      type="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
                       className="bg-slate-700 border-slate-600 text-white"
-                      placeholder="+1234567890"
+                      placeholder="your@email.com"
                       disabled={isProcessing}
                     />
                   </div>
@@ -338,7 +337,7 @@ const WalletModal: React.FC<WalletModalProps> = ({ isOpen, onClose }) => {
                 <Button 
                   onClick={handleWithdraw} 
                   className="w-full bg-red-600 hover:bg-red-700"
-                  disabled={isProcessing || !withdrawAmount || parseFloat(withdrawAmount) <= 0 || !phoneNumber}
+                  disabled={isProcessing || !withdrawAmount || parseFloat(withdrawAmount) <= 0 || !email}
                 >
                   {isProcessing ? 'Processing...' : 'Withdraw Funds'}
                 </Button>
@@ -457,7 +456,7 @@ const WalletModal: React.FC<WalletModalProps> = ({ isOpen, onClose }) => {
         isOpen={showWithdrawalConfirmation}
         onClose={() => setShowWithdrawalConfirmation(false)}
         amount={confirmedAmount}
-        phoneNumber={phoneNumber}
+        phoneNumber={email}
       />
     </>
   );

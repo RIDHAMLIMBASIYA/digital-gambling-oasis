@@ -2,13 +2,13 @@
 import { useState, useEffect } from 'react';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { CheckCircle, Phone, MessageCircle } from 'lucide-react';
+import { CheckCircle, Mail, MessageCircle } from 'lucide-react';
 
 interface WithdrawalConfirmationProps {
   isOpen: boolean;
   onClose: () => void;
   amount: number;
-  phoneNumber: string;
+  phoneNumber: string; // Keep this name for compatibility, but it will contain email
 }
 
 const WithdrawalConfirmation = ({ isOpen, onClose, amount, phoneNumber }: WithdrawalConfirmationProps) => {
@@ -52,7 +52,7 @@ const WithdrawalConfirmation = ({ isOpen, onClose, amount, phoneNumber }: Withdr
     },
     {
       time: "2:45 PM", 
-      text: "📱 SMS verification sent to your number",
+      text: "📧 Email verification sent to your address",
       sender: "RoyalStake Bank"
     },
     {
@@ -97,7 +97,7 @@ const WithdrawalConfirmation = ({ isOpen, onClose, amount, phoneNumber }: Withdr
           <div className="flex items-center justify-between bg-green-600 -m-4 mb-4 p-4 rounded-t-lg">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 bg-white rounded-full flex items-center justify-center">
-                <Phone className="w-5 h-5 text-green-600" />
+                <Mail className="w-5 h-5 text-green-600" />
               </div>
               <div>
                 <div className="text-white font-medium">RoyalStake Bank</div>
@@ -107,9 +107,9 @@ const WithdrawalConfirmation = ({ isOpen, onClose, amount, phoneNumber }: Withdr
             <MessageCircle className="w-6 h-6 text-white" />
           </div>
 
-          {/* Phone Number Display */}
+          {/* Email Display */}
           <div className="bg-slate-700/50 rounded-lg p-3 text-center">
-            <div className="text-slate-400 text-sm">SMS sent to:</div>
+            <div className="text-slate-400 text-sm">Email sent to:</div>
             <div className="text-white font-mono text-lg">{phoneNumber}</div>
           </div>
 
