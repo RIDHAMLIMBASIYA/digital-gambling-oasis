@@ -10,6 +10,7 @@ import { Wallet, TrendingUp, DollarSign, Calendar, CreditCard, Mail } from 'luci
 import PaymentConfirmation from './PaymentConfirmation';
 import WithdrawalConfirmation from './WithdrawalConfirmation';
 import { toast } from 'sonner';
+import { supabase } from '@/integrations/supabase/client';
 
 interface WalletModalProps {
   isOpen: boolean;
@@ -66,6 +67,29 @@ const WalletModal: React.FC<WalletModalProps> = ({ isOpen, onClose }) => {
     }
   };
 
+  const sendEmail = async (type: 'deposit' | 'withdrawal', amount: number, emailAddress: string) => {
+    try {
+      const { data, error } = await supabase.functions.invoke('send-wallet-email', {
+        body: {
+          email: emailAddress,
+          type: type,
+          amount: amount
+        }
+      });
+
+      if (error) {
+        console.error('Email sending error:', error);
+        toast.error('Failed to send confirmation email');
+      } else {
+        console.log('Email sent successfully:', data);
+        toast.success(`📧 Confirmation email sent to ${emailAddress}`);
+      }
+    } catch (error) {
+      console.error('Email function error:', error);
+      toast.error('Email service unavailable');
+    }
+  };
+
   const handleDeposit = async () => {
     const amount = parseFloat(depositAmount);
     if (amount <= 0) {
@@ -83,7 +107,7 @@ const WalletModal: React.FC<WalletModalProps> = ({ isOpen, onClose }) => {
     playSound('click');
     setIsProcessing(true);
     
-    setTimeout(() => {
+    setTimeout(async () => {
       setBalance(parseFloat(formatMoney(balance + amount)));
       setConfirmedAmount(amount);
       setConfirmationType('deposit');
@@ -91,6 +115,9 @@ const WalletModal: React.FC<WalletModalProps> = ({ isOpen, onClose }) => {
       setIsProcessing(false);
       setShowConfirmation(true);
       playSound('success');
+      
+      // Send congratulatory email
+      await sendEmail('deposit', amount, depositEmail);
     }, 1500);
   };
 
@@ -117,7 +144,7 @@ const WalletModal: React.FC<WalletModalProps> = ({ isOpen, onClose }) => {
     playSound('click');
     setIsProcessing(true);
     
-    setTimeout(() => {
+    setTimeout(async () => {
       setBalance(parseFloat(formatMoney(balance - amount)));
       setConfirmedAmount(amount);
       setConfirmationType('withdraw');
@@ -125,6 +152,9 @@ const WalletModal: React.FC<WalletModalProps> = ({ isOpen, onClose }) => {
       setIsProcessing(false);
       setShowWithdrawalConfirmation(true);
       playSound('success');
+      
+      // Send congratulatory email
+      await sendEmail('withdrawal', amount, email);
     }, 1500);
   };
 
