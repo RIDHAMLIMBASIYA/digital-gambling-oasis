@@ -181,9 +181,9 @@ const handler = async (req: Request): Promise<Response> => {
       ? createDepositEmailHTML(amount)
       : createWithdrawalEmailHTML(amount);
 
-    // Use your verified email as the from address
+    // Use Resend's default domain while your custom domain is being verified
     const emailResponse = await resend.emails.send({
-      from: "RoyalStake <ridhamlimbasiya.25@gmail.com>",
+      from: "RoyalStake <onboarding@resend.dev>",
       to: [email],
       subject: subject,
       html: html,
