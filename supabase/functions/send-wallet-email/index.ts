@@ -181,8 +181,9 @@ const handler = async (req: Request): Promise<Response> => {
       ? createDepositEmailHTML(amount)
       : createWithdrawalEmailHTML(amount);
 
+    // Use your verified email as the from address
     const emailResponse = await resend.emails.send({
-      from: "RoyalStake <onboarding@resend.dev>",
+      from: "RoyalStake <ridhamlimbasiya.25@gmail.com>",
       to: [email],
       subject: subject,
       html: html,
