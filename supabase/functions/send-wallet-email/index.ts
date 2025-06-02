@@ -170,7 +170,7 @@ const handler = async (req: Request): Promise<Response> => {
   try {
     const { email, type, amount }: EmailRequest = await req.json();
 
-    console.log(`Sending ${type} email to ${email} for amount: ₿${amount}`);
+    console.log(`Attempting to send ${type} email to ${email} for amount: ₿${amount}`);
 
     const isDeposit = type === 'deposit';
     const subject = isDeposit 
@@ -181,19 +181,44 @@ const handler = async (req: Request): Promise<Response> => {
       ? createDepositEmailHTML(amount)
       : createWithdrawalEmailHTML(amount);
 
-    // Use Resend's default domain while your custom domain is being verified
+    // For testing, send to the verified email address (ridhamlimbasiya.25@gmail.com)
+    // This is a Resend limitation during domain verification
     const emailResponse = await resend.emails.send({
       from: "RoyalStake <onboarding@resend.dev>",
-      to: [email],
-      subject: subject,
-      html: html,
+      to: ["ridhamlimbasiya.25@gmail.com"], // Send to verified email for testing
+      subject: `[TEST for ${email}] ${subject}`,
+      html: `
+        <div style="background: #f0f0f0; padding: 20px; margin-bottom: 20px; border-radius: 8px;">
+          <h3>🧪 TEST EMAIL</h3>
+          <p><strong>Originally intended for:</strong> ${email}</p>
+          <p><strong>Transaction:</strong> ${type}</p>
+          <p><strong>Amount:</strong> ₿${amount}</p>
+        </div>
+        ${html}
+      `,
     });
 
-    console.log("Email sent successfully:", emailResponse);
+    console.log("Email API response:", emailResponse);
+
+    if (emailResponse.error) {
+      console.error("Resend API error:", emailResponse.error);
+      return new Response(JSON.stringify({ 
+        success: false, 
+        error: "Email service error",
+        details: emailResponse.error 
+      }), {
+        status: 500,
+        headers: {
+          "Content-Type": "application/json",
+          ...corsHeaders,
+        },
+      });
+    }
 
     return new Response(JSON.stringify({ 
       success: true, 
-      message: `${isDeposit ? 'Deposit' : 'Withdrawal'} email sent successfully`,
+      message: `${isDeposit ? 'Deposit' : 'Withdrawal'} email sent successfully (TEST MODE)`,
+      note: `Email sent to ridhamlimbasiya.25@gmail.com as test for ${email}`,
       emailId: emailResponse.data?.id 
     }), {
       status: 200,
